@@ -1,0 +1,20 @@
+{
+  "name": "portfolio-paper-fullstack",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:frontend": "npm run build --workspace=portfolio-paper-frontend",
+    "build:backend": "npm run build --workspace=portfolio-paper-backend",
+    "build": "npm run build:frontend && npm run build:backend",
+    "dev": "npm run build:frontend && npm run build:backend && node backend/dist/index.js",
+    "start": "node backend/dist/index.js",
+    "lint": "npm run typecheck --workspace=portfolio-paper-frontend && npm run typecheck --workspace=portfolio-paper-backend"
+  }
+}

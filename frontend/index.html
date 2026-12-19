@@ -3,16 +3,123 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Ritesh Choubey — Java Full-Stack Developer</title>
+    <title>Ritesh Choubey — Backend Developer Portfolio</title>
     <meta
       name="description"
-      content="Ritesh Choubey — Java Full-Stack Developer building useful, production-minded products from the interface to the database. Spring Boot, React, PostgreSQL."
+      content="Backend developer building reliable APIs, real-time systems and practical digital products with Java, Spring Boot, PostgreSQL and Redis. Explore case studies, download the resume or get in touch."
     />
+    <meta name="author" content="Ritesh Choubey" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#f4efe4" />
+    <link rel="canonical" href="https://ritesh.dev/" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23ffc531'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-size='34' font-weight='900' text-anchor='middle' fill='%2316130e'%3ER%3C/text%3E%3C/svg%3E"
     />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Ritesh Choubey" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="https://ritesh.dev/" />
+    <meta property="og:title" content="Ritesh Choubey — Backend Developer Portfolio" />
+    <meta
+      property="og:description"
+      content="Backend developer building reliable APIs, real-time systems and practical digital products with Java, Spring Boot, PostgreSQL and Redis."
+    />
+    <meta property="og:image" content="https://ritesh.dev/og-card.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ritesh Choubey — Backend Developer portfolio card" />
+    <meta property="profile:first_name" content="Ritesh" />
+    <meta property="profile:last_name" content="Choubey" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ritesh Choubey — Backend Developer Portfolio" />
+    <meta
+      name="twitter:description"
+      content="Backend developer building reliable APIs, real-time systems and practical digital products with Java, Spring Boot, PostgreSQL and Redis."
+    />
+    <meta name="twitter:image" content="https://ritesh.dev/og-card.png" />
+    <meta name="twitter:image:alt" content="Ritesh Choubey — Backend Developer portfolio card" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://ritesh.dev/#website",
+            "url": "https://ritesh.dev/",
+            "name": "Ritesh Choubey",
+            "alternateName": ["ritesh.dev", "Ritesh Choubey Portfolio"],
+            "publisher": { "@id": "https://ritesh.dev/#person" }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://ritesh.dev/#profilepage",
+            "url": "https://ritesh.dev/",
+            "name": "Ritesh Choubey — Backend Developer Portfolio",
+            "mainEntity": { "@id": "https://ritesh.dev/#person" },
+            "description": "Backend developer building reliable APIs, real-time systems and practical digital products with Java, Spring Boot, PostgreSQL and Redis.",
+            "isPartOf": { "@id": "https://ritesh.dev/#website" },
+            "about": { "@id": "https://ritesh.dev/#person" },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://ritesh.dev/og-card.png",
+              "width": 1200,
+              "height": 630
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://ritesh.dev/#person",
+            "name": "Ritesh Choubey",
+            "givenName": "Ritesh",
+            "familyName": "Choubey",
+            "alternateName": ["Ritesh Kumar Choubey", "Ritesh7009"],
+            "url": "https://ritesh.dev/",
+            "jobTitle": "Backend Developer",
+            "description": "Backend developer in India studying B.Tech CSE (IoT) at SATI Vidisha (expected 2028), building APIs and real-time systems with Java, Spring Boot, PostgreSQL and Redis. Currently learning Python and FastAPI.",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Bhopal",
+              "addressRegion": "Madhya Pradesh",
+              "addressCountry": "IN"
+            },
+            "knowsAbout": [
+              "Java",
+              "Spring Boot",
+              "PostgreSQL",
+              "Redis",
+              "REST APIs",
+              "WebSockets",
+              "React",
+              "TypeScript",
+              "Node.js",
+              "Express.js",
+              "Docker",
+              "Python",
+              "FastAPI"
+            ],
+            "sameAs": [
+              "https://www.linkedin.com/in/riteshkumarchoubey/",
+              "https://github.com/Ritesh7009"
+            ],
+            "affiliation": {
+              "@type": "CollegeOrUniversity",
+              "name": "Samrat Ashok Technological Institute, Vidisha"
+            }
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -23,22 +130,27 @@
   <body>
     <div id="root"></div>
     <noscript>
-      <main style="font-family: Georgia, serif; background: #f4efe4; color: #16130e; padding: 48px 24px">
-        <h1>Ritesh Choubey — Java Full-Stack Developer</h1>
+      <main style="font-family: Georgia, serif; background: #f4efe4; color: #16130e; padding: 48px 24px; max-width: 760px; margin: 0 auto">
+        <h1>Ritesh Choubey — Backend Developer</h1>
         <p>
-          Third-year B.Tech (IoT) student at Samrat Ashok Technological Institute, Vidisha, seeking a
-          Java Full-Stack Software Development Internship. Based in Bhopal, Madhya Pradesh, India.
+          Backend developer building reliable APIs, real-time systems and practical digital products.
+          Currently expanding into Python and FastAPI. B.Tech CSE (IoT), SATI Vidisha (2024–2028).
         </p>
         <p>
-          Projects: NetaWatch (netawatch.ai.studio), KisanSarthi (kisansarthi.ai.studio),
-          NICSYS Tea (nicsys.ai.studio), ShopAura.
+          Case studies:
+          <a href="/projects/mandisaathi/">MandiSaathi</a> ·
+          <a href="/projects/netawatch/">NetaWatch</a> ·
+          <a href="/projects/kisansarthi/">KisanSarthi</a> ·
+          <a href="/projects/reposentry-ai/">RepoSentry AI</a> ·
+          <a href="/projects/nicsys-tea/">NICSYS Tea</a> ·
+          <a href="/projects/shopaura/">ShopAura</a>
         </p>
         <p>
+          Resume: <a href="/Ritesh_Choubey_Resume.pdf">Download PDF</a> ·
           Contact: <a href="mailto:7009allthings@gmail.com">7009allthings@gmail.com</a> ·
-          <a href="https://github.com/Ritesh7009">github.com/Ritesh7009</a> ·
+          <a href="https://github.com/Ritesh7009">GitHub</a> ·
           <a href="https://www.linkedin.com/in/riteshkumarchoubey/">LinkedIn</a>
         </p>
-        <p>This portfolio's animations need JavaScript, but everything above works without it.</p>
       </main>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>

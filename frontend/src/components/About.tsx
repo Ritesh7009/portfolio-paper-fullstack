@@ -1,8 +1,9 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
+import { PROFILE, type ExperienceItem } from '../data/content';
 import { Eyebrow, RollingHeadline } from './ui';
 
-export default function About() {
+export default function About({ experience }: { experience: ExperienceItem[] }) {
   const reduce = useReducedMotion();
   const hlRef = useRef<HTMLSpanElement>(null);
   const [drawn, setDrawn] = useState(false);
@@ -17,71 +18,123 @@ export default function About() {
           obs.disconnect();
         }
       },
-      { threshold: 0.6 },
+      { threshold: 0.5 },
     );
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
 
   return (
-    <section id="about" className="about section-pad" aria-label="About">
+    <section id="about" className="about section-pad" aria-label="About and experience">
       <div className="frame">
         <Eyebrow>About the builder</Eyebrow>
         <RollingHeadline lines={['Code, context,', 'consequence.']} />
         <motion.p
           className="intro"
-          initial={reduce ? false : { opacity: 0, y: 24 }}
+          initial={reduce ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.55 }}
+          transition={{ duration: 0.5 }}
         >
-          Ritesh works across the whole product surface — the human interaction and the system
-          underneath it.
+          Backend-focused developer working from data models and API contracts up to the human
+          interface.
         </motion.p>
 
         <div className="about-grid">
-          <motion.p
-            className="about-big"
-            initial={reduce ? false : { opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ type: 'spring', stiffness: 110, damping: 19 }}
-          >
-            Third-year B.Tech (IoT) student seeking a{' '}
-            <span ref={hlRef} className={`highlight${drawn ? ' drawn' : ''}`}>
-              Java Full-Stack Software Development Internship.
-            </span>{' '}
-            Strong in Java and data structures, building full-stack projects with Spring Boot,
-            PostgreSQL and React, including a deployed civic-tech platform and a real client
-            e-commerce project.
-          </motion.p>
+          <div className="about-copy-col">
+            <motion.p
+              className="about-big"
+              initial={reduce ? false : { opacity: 0, y: 34 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ type: 'spring', stiffness: 115, damping: 20 }}
+            >
+              Third-year B.Tech CSE (IoT) student at SATI Vidisha focused on{' '}
+              <span ref={hlRef} className={`highlight${drawn ? ' drawn' : ''}`}>
+                backend engineering and reliable APIs.
+              </span>{' '}
+              I build systems with Java 21, Spring Boot, PostgreSQL, and Redis — alongside React
+              and TypeScript frontends — and completed a two-month full-stack internship at 3skill.
+              I am currently learning Python and FastAPI to broaden my backend toolkit.
+            </motion.p>
+
+            {/* Editorial Experience ledger */}
+            <div className="experience-block" aria-label="Experience">
+              <p className="eyebrow" style={{ marginTop: 44, marginBottom: 16 }}>
+                Experience
+              </p>
+              {experience.map((exp) => (
+                <motion.article
+                  key={exp.id}
+                  className="exp-card"
+                  initial={reduce ? false : { opacity: 0, y: 26 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-50px' }}
+                  transition={{ type: 'spring', stiffness: 130, damping: 20 }}
+                >
+                  <div className="exp-head">
+                    <span>
+                      {exp.type} · {exp.company}
+                    </span>
+                    <span>{exp.period}</span>
+                  </div>
+                  <div className="exp-body">
+                    <h3>{exp.role}</h3>
+                    <p>{exp.summary}</p>
+                    <ul>
+                      {exp.highlights.map((h) => (
+                        <li key={h}>{h}</li>
+                      ))}
+                    </ul>
+                    <ul className="work-tech" aria-label={`${exp.company} stack`}>
+                      {exp.tech.map((t) => (
+                        <li key={t}>{t}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+          </div>
 
           <motion.aside
             className="ticket"
-            aria-label="Education ticket"
-            initial={reduce ? false : { opacity: 0, y: -70, rotate: 9, scale: 1.14 }}
-            whileInView={{ opacity: 1, y: 0, rotate: 2, scale: 1 }}
+            aria-label="Education and builder profile"
+            initial={reduce ? false : { opacity: 0, y: -44, rotate: 6, scale: 1.08 }}
+            whileInView={{ opacity: 1, y: 0, rotate: 1.8, scale: 1 }}
             viewport={{ once: true, margin: '-80px' }}
-            transition={{ type: 'spring', stiffness: 170, damping: 15 }}
+            transition={{ type: 'spring', stiffness: 165, damping: 17 }}
             whileHover={reduce ? undefined : { rotate: 0, y: -4 }}
           >
             <h3>Admit one · Builder</h3>
             <dl>
               <div>
-                <dt>Degree</dt>
-                <dd>B.Tech, Internet of Things (IoT) · 2024–2028</dd>
+                <dt>Focus</dt>
+                <dd>{PROFILE.role}</dd>
               </div>
               <div>
-                <dt>School</dt>
-                <dd>Samrat Ashok Technological Institute, Vidisha, Madhya Pradesh</dd>
+                <dt>Degree</dt>
+                <dd>{PROFILE.degree}</dd>
+              </div>
+              <div>
+                <dt>Institute</dt>
+                <dd>{PROFILE.institute}</dd>
+              </div>
+              <div>
+                <dt>Expected Graduation</dt>
+                <dd>{PROFILE.graduation}</dd>
               </div>
               <div>
                 <dt>CGPA</dt>
-                <dd className="cgpa">7.3</dd>
+                <dd className="cgpa">{PROFILE.cgpa}</dd>
+              </div>
+              <div>
+                <dt>Learning Direction</dt>
+                <dd>Python &amp; FastAPI</dd>
               </div>
               <div>
                 <dt>Base</dt>
-                <dd>Bhopal, Madhya Pradesh, India</dd>
+                <dd>{PROFILE.base}</dd>
               </div>
             </dl>
           </motion.aside>
@@ -92,11 +145,9 @@ export default function About() {
           initial={reduce ? false : { opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true, margin: '-40px' }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5 }}
         >
-          <strong>COURSEWORK</strong> / DBMS · Operating Systems for IoT · AI &amp; ML · Foundation of
-          Data Science · Ad-hoc &amp; Sensor Networks · Microprocessor &amp; Microcontroller ·
-          Communication Systems
+          <strong>COURSEWORK</strong> / {PROFILE.coursework.join(' · ')}
         </motion.p>
       </div>
     </section>

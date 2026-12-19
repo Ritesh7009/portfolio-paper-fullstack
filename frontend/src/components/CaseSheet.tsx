@@ -1,33 +1,39 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
 import type { Project } from '../data/content';
+import ArchitectureDiagram from './ArchitectureDiagram';
 
-export function LivePreview({ project, scale }: { project: Project; scale: number }) {
-  if (!project.live) {
+/** Renders real verified project screenshots, or an honest editorial blueprint plate when no public screenshot exists. */
+export function ProjectVisual({ project, compact = false }: { project: Project; compact?: boolean }) {
+  if (project.screenshot) {
     return (
-      <div className="concept-plate" role="img" aria-label={`${project.title} — concept plate`}>
-        <span>
-          {project.title}
-          <br />
-          Concept plate — Webflow · Figma
-        </span>
-      </div>
+      <img
+        src={project.screenshot}
+        alt={project.screenshotAlt ?? `${project.title} screenshot`}
+        loading={compact ? 'lazy' : 'eager'}
+        decoding="async"
+        className="project-screenshot"
+      />
     );
   }
   return (
-    <iframe
-      src={project.live}
-      title={`${project.title} live site preview`}
-      loading="lazy"
-      sandbox="allow-scripts allow-same-origin"
-      style={{ transform: `scale(${scale})` }}
-      tabIndex={-1}
-      aria-hidden="true"
-    />
+    <div className="concept-plate" role="img" aria-label={`${project.title} — ${project.status}`}>
+      <span className="plate-tag">{project.status}</span>
+      <strong>{project.title}</strong>
+      <span className="plate-sub">{project.tech.slice(0, 4).join(' · ')}</span>
+    </div>
   );
 }
 
-export default function CaseSheet({ project, onClose }: { project: Project; onClose: () => void }) {
+export default function CaseSheet({
+  project,
+  onClose,
+  onOpenFullPage,
+}: {
+  project: Project;
+  onClose: () => void;
+  onOpenFullPage: (id: string) => void;
+}) {
   const reduce = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -77,51 +83,70 @@ export default function CaseSheet({ project, onClose }: { project: Project; onCl
         className="case-sheet"
         role="dialog"
         aria-modal="true"
-        aria-label={`${project.title} case study`}
-        initial={reduce ? { opacity: 0 } : { y: '105%', x: '-50%' }}
+        aria-labelledby={`sheet-title-${project.id}`}
+        initial={reduce ? { opacity: 0 } : { y: '104%', x: '-50%' }}
         animate={{ y: '0%', x: '-50%', opacity: 1 }}
-        exit={reduce ? { opacity: 0 } : { y: '105%', x: '-50%' }}
-        transition={{ type: 'spring', stiffness: 210, damping: 27 }}
-        drag="y"
-        dragConstraints={{ top: 0, bottom: 0 }}
-        dragElastic={{ top: 0, bottom: 0.55 }}
-        onDragEnd={(_, info) => {
-          if (info.offset.y > 110 || info.velocity.y > 650) onClose();
-        }}
+        exit={reduce ? { opacity: 0 } : { y: '104%', x: '-50%' }}
+        transition={{ type: 'spring', stiffness: 220, damping: 28 }}
       >
         <div className="sheet-handle" aria-hidden="true" />
-        <button ref={closeRef} className="sheet-close" onClick={onClose} aria-label="Close case study">
+        <button ref={closeRef} className="sheet-close" onClick={onClose} aria-label="Close case study preview">
           ✕
         </button>
-        <p className="sheet-eyebrow">Case study / {project.num}</p>
-        <motion.h3 layoutId={`project-title-${project.num}`}>{project.title}</motion.h3>
+
+        <p className="sheet-eyebrow">
+          Case study / {project.num} · {project.status}
+        </p>
+        <h3 id={`sheet-title-${project.id}`}>{project.title}</h3>
         <p className="sheet-kind">{project.kind}</p>
+
         <div className="sheet-preview">
-          <LivePreview project={project} scale={0.6} />
+          <ProjectVisual project={project} />
         </div>
-        <p className="sheet-desc">{project.desc}</p>
+
+        <p className="sheet-desc">{project.overview}</p>
+
+        <div className="sheet-two-col">
+          <div>
+            <h4>Problem</h4>
+            <p>{project.problem}</p>
+          </div>
+          <div>
+            <h4>My contribution</h4>
+            <p>{project.contribution}</p>
+          </div>
+        </div>
+
+        <ArchitectureDiagram project={project} />
+
         <div className="chip-row" aria-label="Technologies">
-          {project.tech.map((t, i) => (
-            <motion.span
-              key={t}
-              className="chip"
-              initial={reduce ? false : { opacity: 0, y: 14, rotate: -3 }}
-              animate={{ opacity: 1, y: 0, rotate: 0 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.15 + i * 0.045 }}
-            >
+          {project.tech.map((t) => (
+            <span key={t} className="chip">
               {t}
-            </motion.span>
+            </span>
           ))}
         </div>
+
         <div className="sheet-actions">
+          <a
+            href={`/projects/${project.id}/`}
+            className="btn btn-yellow"
+            onClick={(e) => {
+              e.preventDefault();
+              onClose();
+              onOpenFullPage(project.id);
+            }}
+          >
+            Read full case study →
+          </a>
           {project.live && (
             <a className="btn btn-red" href={project.live} target="_blank" rel="noreferrer">
-              Open live site ↗
+              Live demo ↗
             </a>
           )}
           {project.github && (
             <a className="btn" href={project.github} target="_blank" rel="noreferrer">
-              View GitHub ↗
+              GitHub ↗
             </a>
           )}
         </div>

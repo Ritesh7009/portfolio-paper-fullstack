@@ -5,7 +5,7 @@ const LINKS = [
   { id: 'work', label: 'Work' },
   { id: 'about', label: 'About' },
   { id: 'stack', label: 'Stack' },
-  { id: 'achievements', label: 'Achievements' },
+  { id: 'achievements', label: 'Wins' },
   { id: 'contact', label: 'Contact', cta: true },
 ] as const;
 
@@ -13,12 +13,14 @@ export function scrollToId(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
   const lenis = (window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o?: object) => void } }).__lenis;
-  if (lenis) lenis.scrollTo(el, { offset: id === 'home' ? 0 : -10 });
+  if (lenis) lenis.scrollTo(el, { offset: id === 'home' ? 0 : -12 });
   else el.scrollIntoView({ behavior: 'smooth' });
-  history.replaceState(null, '', `#${id}`);
+  if (window.location.pathname === '/') {
+    history.replaceState(null, '', `#${id}`);
+  }
 }
 
-export default function Nav() {
+export default function Nav({ onPlayArcade }: { onPlayArcade: () => void }) {
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.4 });
   const [compact, setCompact] = useState(false);
@@ -28,8 +30,8 @@ export default function Nav() {
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      setCompact(y > 320 && y > lastY + 4);
-      if (y < lastY - 4 || y < 320) setCompact(false);
+      setCompact(y > 360 && y > lastY + 6);
+      if (y < lastY - 6 || y < 360) setCompact(false);
       lastY = y;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -76,9 +78,17 @@ export default function Nav() {
               className={`nav-link${'cta' in l && l.cta ? ' nav-cta' : ''}${active === l.id ? ' active' : ''}`}
               aria-current={active === l.id ? 'true' : undefined}
             >
-              {l.label}
+              {l.label === 'Wins' ? 'Achievements' : l.label}
             </a>
           ))}
+          <button
+            type="button"
+            className="nav-link nav-arcade-btn"
+            onClick={onPlayArcade}
+            aria-haspopup="dialog"
+          >
+            Arcade
+          </button>
         </nav>
       </header>
 
@@ -92,7 +102,7 @@ export default function Nav() {
               className={`${'cta' in l && l.cta ? 'cta' : ''}${active === l.id ? ' active' : ''}`}
               aria-current={active === l.id ? 'true' : undefined}
             >
-              {l.label === 'Achievements' ? 'Wins' : l.label}
+              {l.label}
             </a>
           ))}
         </nav>

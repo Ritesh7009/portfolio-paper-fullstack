@@ -1,4 +1,15 @@
-const ITEMS = ['Java', 'Spring Boot', 'React', 'PostgreSQL', 'REST APIs', 'TypeScript', 'Redis', 'WebSocket'];
+const ITEMS = [
+  'Java 21',
+  'Spring Boot',
+  'PostgreSQL',
+  'Redis',
+  'REST APIs',
+  'WebSockets',
+  'TypeScript',
+  'React',
+  'Docker',
+  'Learning Python & FastAPI',
+];
 
 export default function Marquee() {
   const row = [...ITEMS, ...ITEMS];

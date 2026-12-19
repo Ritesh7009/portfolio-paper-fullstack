@@ -1,19 +1,21 @@
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Project } from '../data/content';
 import { confettiBurst } from '../lib/api';
-import CaseSheet, { LivePreview } from './CaseSheet';
+import CaseSheet, { ProjectVisual } from './CaseSheet';
 import { Eyebrow, JaggedEdge, RollingHeadline } from './ui';
 
 function WorkCard({
   project,
   index,
-  onOpen,
+  onOpenSheet,
+  onOpenPage,
   onHover,
 }: {
   project: Project;
   index: number;
-  onOpen: (p: Project) => void;
+  onOpenSheet: (p: Project) => void;
+  onOpenPage: (id: string) => void;
   onHover: (p: Project | null) => void;
 }) {
   const reduce = useReducedMotion();
@@ -21,51 +23,134 @@ function WorkCard({
   const ry = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
 
   return (
-    <motion.button
-      type="button"
+    <motion.article
       className="work-card"
       style={{ rotateX: rx, rotateY: ry, transformPerspective: 1100 }}
-      initial={reduce ? false : { opacity: 0, y: 70, rotate: index % 2 ? 1.4 : -1.4 }}
+      initial={reduce ? false : { opacity: 0, y: 50, rotate: index % 2 ? 0.9 : -0.9 }}
       whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-      viewport={{ once: true, margin: '-70px' }}
-      transition={{ type: 'spring', stiffness: 120, damping: 18, delay: index * 0.09 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ type: 'spring', stiffness: 130, damping: 20, delay: Math.min(index * 0.06, 0.28) }}
       onMouseMove={(e) => {
-        if (reduce) return;
+        if (reduce || !window.matchMedia('(pointer: fine)').matches) return;
         const r = e.currentTarget.getBoundingClientRect();
-        ry.set(((e.clientX - r.left) / r.width - 0.5) * 5);
-        rx.set(-((e.clientY - r.top) / r.height - 0.5) * 5);
+        ry.set(((e.clientX - r.left) / r.width - 0.5) * 4);
+        rx.set(-((e.clientY - r.top) / r.height - 0.5) * 4);
       }}
       onMouseLeave={() => {
         rx.set(0);
         ry.set(0);
         onHover(null);
       }}
-      onMouseEnter={() => onHover(project)}
-      onFocus={() => onHover(project)}
-      onBlur={() => onHover(null)}
-      onClick={(e) => {
-        confettiBurst(e.clientX, e.clientY);
-        onOpen(project);
+      onMouseEnter={() => {
+        if (window.matchMedia('(pointer: fine)').matches) onHover(project);
       }}
-      aria-haspopup="dialog"
-      aria-label={`Open ${project.title} case study`}
     >
-      <span className="work-num">{project.num}</span>
-      <span>
-        <motion.h3 layoutId={`project-title-${project.num}`}>{project.title}</motion.h3>
-        <span className="work-kind" style={{ display: 'block' }}>{project.kind}</span>
-      </span>
-      <span className="work-arrow" aria-hidden="true">↗</span>
-    </motion.button>
+      <div className="work-card-top">
+        <span className="work-num">{project.num}</span>
+        <span className="work-status">{project.status}</span>
+      </div>
+
+      <div className="work-card-body">
+        <div className="work-card-copy">
+          <div className="work-heading-row">
+            <h3>
+              <a
+                href={`/projects/${project.id}/`}
+                className="work-title-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenPage(project.id);
+                }}
+              >
+                {project.title}
+              </a>
+            </h3>
+            <span className="work-kind">{project.kind}</span>
+          </div>
+
+          <p className="work-problem">{project.problem}</p>
+          <p className="work-contrib">
+            <strong>Built:</strong> {project.contribution}
+          </p>
+
+          <ul className="work-tech" aria-label={`${project.title} technologies`}>
+            {project.tech.slice(0, 6).map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+            {project.tech.length > 6 && <li className="more">+{project.tech.length - 6}</li>}
+          </ul>
+
+          <div className="work-links">
+            <a
+              href={`/projects/${project.id}/`}
+              className="work-action primary"
+              onClick={(e) => {
+                e.preventDefault();
+                confettiBurst(e.clientX, e.clientY);
+                onOpenPage(project.id);
+              }}
+            >
+              Case study →
+            </a>
+            <button
+              type="button"
+              className="work-action"
+              onClick={() => onOpenSheet(project)}
+              aria-haspopup="dialog"
+            >
+              Quick preview
+            </button>
+            {project.live && (
+              <a href={project.live} className="work-action" target="_blank" rel="noreferrer">
+                Live demo ↗
+              </a>
+            )}
+            {project.github && (
+              <a href={project.github} className="work-action" target="_blank" rel="noreferrer">
+                GitHub ↗
+              </a>
+            )}
+          </div>
+        </div>
+
+        {/* Always visible on mobile/tablet so zero information relies on hover */}
+        <a
+          href={`/projects/${project.id}/`}
+          className="work-thumb"
+          onClick={(e) => {
+            e.preventDefault();
+            onOpenPage(project.id);
+          }}
+          aria-label={`Inspect ${project.title} case study`}
+        >
+          <ProjectVisual project={project} compact />
+        </a>
+      </div>
+    </motion.article>
   );
 }
 
-export default function Work({ projects }: { projects: Project[] }) {
-  const [open, setOpen] = useState<Project | null>(null);
+export default function Work({
+  projects,
+  onOpenProject,
+}: {
+  projects: Project[];
+  onOpenProject: (id: string) => void;
+}) {
+  const [sheetProject, setSheetProject] = useState<Project | null>(null);
   const [hovered, setHovered] = useState<Project | null>(null);
+  const [isFinePointer, setIsFinePointer] = useState(false);
   const reduce = useReducedMotion();
   const mx = useSpring(useMotionValue(0), { stiffness: 260, damping: 26, mass: 0.6 });
   const my = useSpring(useMotionValue(0), { stiffness: 260, damping: 26, mass: 0.6 });
+
+  useEffect(() => {
+    const mq = window.matchMedia('(pointer: fine) and (min-width: 1024px)');
+    const sync = () => setIsFinePointer(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   return (
     <section
@@ -73,54 +158,71 @@ export default function Work({ projects }: { projects: Project[] }) {
       className="work section-pad"
       aria-label="Selected work"
       onMouseMove={(e) => {
+        if (!isFinePointer) return;
         mx.set(e.clientX);
         my.set(e.clientY);
       }}
     >
       <div className="frame">
-        <Eyebrow>Selected work · 04</Eyebrow>
+        <Eyebrow>Selected work · 0{projects.length}</Eyebrow>
         <RollingHeadline lines={['Built in public,', 'tested in reality.']} />
         <motion.p
           className="intro"
-          initial={reduce ? false : { opacity: 0, y: 24 }}
+          initial={reduce ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.55 }}
+          transition={{ duration: 0.5 }}
         >
-          Civic technology, agricultural procurement, and commerce — presented as working systems,
-          not decorative mockups.
+          Agricultural intelligence, real-time procurement queues, civic data systems, developer
+          tooling, and commerce — documented with real architecture and honest status.
         </motion.p>
 
         <div className="work-list">
           {projects.map((p, i) => (
-            <WorkCard key={p.num} project={p} index={i} onOpen={setOpen} onHover={setHovered} />
+            <WorkCard
+              key={p.id}
+              project={p}
+              index={i}
+              onOpenSheet={setSheetProject}
+              onOpenPage={onOpenProject}
+              onHover={setHovered}
+            />
           ))}
         </div>
       </div>
 
-      {/* Cursor-following live preview (desktop, pointer-fine) */}
+      {/* Floating real screenshot preview on desktop fine pointers only */}
       <AnimatePresence>
-        {hovered && !open && (
+        {isFinePointer && hovered && !sheetProject && (
           <motion.div
-            key={hovered.num}
+            key={hovered.id}
             className="cursor-preview"
             style={{ left: mx, top: my }}
-            initial={{ opacity: 0, scale: 0.82, rotate: 3 }}
-            animate={{ opacity: 1, scale: 1, rotate: -2 }}
-            exit={{ opacity: 0, scale: 0.86, rotate: 2 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+            initial={{ opacity: 0, scale: 0.86, rotate: 2.5 }}
+            animate={{ opacity: 1, scale: 1, rotate: -1.8 }}
+            exit={{ opacity: 0, scale: 0.9, rotate: 1.5 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
             aria-hidden="true"
           >
-            <LivePreview project={hovered} scale={0.25} />
+            <ProjectVisual project={hovered} compact />
           </motion.div>
         )}
       </AnimatePresence>
 
       <AnimatePresence>
-        {open && <CaseSheet project={open} onClose={() => setOpen(null)} />}
+        {sheetProject && (
+          <CaseSheet
+            project={sheetProject}
+            onClose={() => setSheetProject(null)}
+            onOpenFullPage={onOpenProject}
+          />
+        )}
       </AnimatePresence>
 
-      <div style={{ marginTop: 'clamp(56px, 8vw, 110px)', marginBottom: 'calc(-1 * clamp(72px, 10vw, 140px))' }} aria-hidden="true">
+      <div
+        style={{ marginTop: 'clamp(56px, 8vw, 110px)', marginBottom: 'calc(-1 * clamp(72px, 10vw, 140px))' }}
+        aria-hidden="true"
+      >
         <JaggedEdge fill="#f4efe4" />
       </div>
     </section>
