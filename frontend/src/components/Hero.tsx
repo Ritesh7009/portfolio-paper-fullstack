@@ -9,6 +9,7 @@ import {
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { PROFILE } from '../data/content';
 import { confettiBurst } from '../lib/api';
+import { SPRINGS } from '../lib/motion';
 import { scrollToId } from './Nav';
 import { JaggedEdge, MagneticButton } from './ui';
 
@@ -35,6 +36,12 @@ function Shape({
   label,
   className = '',
   draggable,
+  gravityOn,
+  gravityDrop = 240,
+  gravityRotate = 14,
+  boundsRef,
+  resetEpoch,
+  onDragged,
 }: {
   style: CSSProperties;
   depth: number;
@@ -46,18 +53,40 @@ function Shape({
   label: string;
   className?: string;
   draggable: boolean;
+  gravityOn: boolean;
+  gravityDrop?: number;
+  gravityRotate?: number;
+  boundsRef: React.RefObject<HTMLElement | null>;
+  resetEpoch: number;
+  onDragged: () => void;
 }) {
   const reduce = useReducedMotion();
-  const px = useTransform(mx, (v) => v * depth);
-  const py = useTransform(my, (v) => v * depth);
+  const px = useTransform(mx, (v) => (gravityOn ? 0 : v * depth));
+  const py = useTransform(my, (v) => (gravityOn ? 0 : v * depth));
+
   return (
     <motion.div
+      key={resetEpoch}
       className={`hero-shape ${className}${draggable ? '' : ' static-shape'}`}
       style={{ ...style, x: px, y: py }}
       drag={draggable}
-      dragMomentum={false}
-      dragElastic={0.18}
-      whileHover={draggable ? { scale: 1.08, rotate: 3 } : undefined}
+      dragConstraints={boundsRef}
+      dragMomentum={!reduce}
+      dragElastic={0.2}
+      dragTransition={{ bounceStiffness: 220, bounceDamping: 18, power: 0.25 }}
+      data-cursor={draggable ? 'Drag' : undefined}
+      onDragStart={onDragged}
+      animate={
+        gravityOn && !reduce
+          ? { y: gravityDrop, rotate: gravityRotate }
+          : { y: 0, rotate: 0 }
+      }
+      transition={
+        gravityOn
+          ? { type: 'spring', stiffness: 120, damping: 11, mass: 1.15, delay: delay * 0.12 }
+          : SPRINGS.tactile
+      }
+      whileHover={draggable && !gravityOn ? { scale: 1.08, rotate: 3 } : undefined}
       whileTap={draggable ? { scale: 0.9 } : undefined}
       whileDrag={{ scale: 1.12, rotate: -4, zIndex: 20 }}
       role="img"
@@ -65,7 +94,7 @@ function Shape({
       title={draggable ? 'Drag me' : undefined}
     >
       <motion.div
-        animate={reduce ? undefined : { y: [0, -drift, 0], rotate: [0, 2.5, 0] }}
+        animate={reduce || gravityOn ? undefined : { y: [0, -drift, 0], rotate: [0, 2.5, 0] }}
         transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut', delay }}
       >
         {children}
@@ -74,7 +103,15 @@ function Shape({
   );
 }
 
-function Letters({ word, baseDelay }: { word: string; baseDelay: number }) {
+function Letters({
+  word,
+  baseDelay,
+  interactive,
+}: {
+  word: string;
+  baseDelay: number;
+  interactive: boolean;
+}) {
   const reduce = useReducedMotion();
   return (
     <>
@@ -84,11 +121,15 @@ function Letters({ word, baseDelay }: { word: string; baseDelay: number }) {
           className="hero-letter"
           initial={reduce ? false : { y: '-115%', rotate: -9, opacity: 0 }}
           animate={{ y: '0%', rotate: 0, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 190, damping: 17, delay: baseDelay + i * 0.055 }}
+          transition={{ type: 'spring', stiffness: 195, damping: 18, delay: baseDelay + i * 0.05 }}
           whileHover={
-            reduce
+            reduce || !interactive
               ? undefined
-              : { y: -12, rotate: i % 2 ? 5 : -5, transition: { type: 'spring', stiffness: 420, damping: 11 } }
+              : {
+                  y: -12,
+                  rotate: i % 2 ? 5 : -5,
+                  transition: SPRINGS.magnetic,
+                }
           }
         >
           {ch}
@@ -98,32 +139,58 @@ function Letters({ word, baseDelay }: { word: string; baseDelay: number }) {
   );
 }
 
-export default function Hero({ onPlayArcade }: { onPlayArcade: () => void }) {
-  const reduce = useReducedMotion();
+export default function Hero({
+  onPlayArcade,
+  gravityOn,
+  onResetGravity,
+  motionOff,
+}: {
+  onPlayArcade: () => void;
+  gravityOn: boolean;
+  onResetGravity: () => void;
+  motionOff: boolean;
+}) {
+  const sysReduce = useReducedMotion();
+  const reduce = Boolean(sysReduce) || motionOff;
   const canDrag = useCanDragShapes();
   const sectionRef = useRef<HTMLElement>(null);
+  const [resetEpoch, setResetEpoch] = useState(0);
+  const [dirtyShapes, setDirtyShapes] = useState(false);
+
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
   const mx = useSpring(rawX, { stiffness: 55, damping: 16 });
   const my = useSpring(rawY, { stiffness: 55, damping: 16 });
 
   const onMouseMove = (e: React.MouseEvent) => {
-    if (reduce || !canDrag) return;
+    if (reduce || !canDrag || gravityOn) return;
     rawX.set(e.clientX / window.innerWidth - 0.5);
     rawY.set(e.clientY / window.innerHeight - 0.5);
   };
 
+  const resetShapes = () => {
+    setResetEpoch((n) => n + 1);
+    setDirtyShapes(false);
+    if (gravityOn) onResetGravity();
+  };
+
   return (
     <section id="home" className="hero" ref={sectionRef} onMouseMove={onMouseMove} aria-label="Introduction">
-      {/* Draggable paper shapes — drag disabled on touch/small screens so mobile scrolling is never hijacked */}
+      {/* Draggable paper physics shapes — constrained inside hero bounds, disabled on touch screens */}
       <Shape
-        style={{ top: '26%', right: '4%' }}
+        style={{ top: '24%', right: '4%' }}
         depth={-26}
         className="shape-pos-star"
         mx={mx}
         my={my}
         label="Yellow paper star"
         draggable={canDrag}
+        gravityOn={gravityOn}
+        gravityDrop={360}
+        gravityRotate={22}
+        boundsRef={sectionRef}
+        resetEpoch={resetEpoch}
+        onDragged={() => setDirtyShapes(true)}
       >
         <svg className="shape-star" viewBox="0 0 100 100" aria-hidden="true">
           <polygon
@@ -144,6 +211,12 @@ export default function Hero({ onPlayArcade }: { onPlayArcade: () => void }) {
         delay={0.7}
         label="Ink paper arch"
         draggable={canDrag}
+        gravityOn={gravityOn}
+        gravityDrop={420}
+        gravityRotate={-16}
+        boundsRef={sectionRef}
+        resetEpoch={resetEpoch}
+        onDragged={() => setDirtyShapes(true)}
       >
         <svg className="shape-arch" viewBox="0 0 80 110" aria-hidden="true">
           <path d="M4 108 V44 A36 36 0 0 1 76 44 V108 Z" fill="#16130e" stroke="#16130e" strokeWidth="3" />
@@ -159,6 +232,12 @@ export default function Hero({ onPlayArcade }: { onPlayArcade: () => void }) {
         delay={1.3}
         label="Red paper dot"
         draggable={canDrag}
+        gravityOn={gravityOn}
+        gravityDrop={310}
+        gravityRotate={18}
+        boundsRef={sectionRef}
+        resetEpoch={resetEpoch}
+        onDragged={() => setDirtyShapes(true)}
       >
         <div className="shape-dot" />
       </Shape>
@@ -171,6 +250,12 @@ export default function Hero({ onPlayArcade }: { onPlayArcade: () => void }) {
         delay={0.4}
         label="Yellow paper squiggle"
         draggable={canDrag}
+        gravityOn={gravityOn}
+        gravityDrop={130}
+        gravityRotate={-8}
+        boundsRef={sectionRef}
+        resetEpoch={resetEpoch}
+        onDragged={() => setDirtyShapes(true)}
       >
         <svg className="shape-squiggle" viewBox="0 0 170 44" aria-hidden="true">
           <path
@@ -200,6 +285,12 @@ export default function Hero({ onPlayArcade }: { onPlayArcade: () => void }) {
         delay={1}
         label="Open to work ticket"
         draggable={canDrag}
+        gravityOn={gravityOn}
+        gravityDrop={440}
+        gravityRotate={-11}
+        boundsRef={sectionRef}
+        resetEpoch={resetEpoch}
+        onDragged={() => setDirtyShapes(true)}
       >
         <div className="open-ticket">OPEN TO WORK</div>
       </Shape>
@@ -217,10 +308,10 @@ export default function Hero({ onPlayArcade }: { onPlayArcade: () => void }) {
 
         <h1 aria-label="Ritesh Choubey">
           <span className="line" aria-hidden="true">
-            <Letters word="RITESH" baseDelay={0.14} />
+            <Letters word="RITESH" baseDelay={0.14} interactive={!reduce} />
           </span>
           <span className="line red-line" aria-hidden="true">
-            <Letters word="CHOUBEY" baseDelay={0.44} />
+            <Letters word="CHOUBEY" baseDelay={0.44} interactive={!reduce} />
           </span>
         </h1>
 
@@ -233,9 +324,20 @@ export default function Hero({ onPlayArcade }: { onPlayArcade: () => void }) {
           <div className="hero-lede-wrap">
             <p className="hero-lede">{PROFILE.heroIntro}</p>
             {canDrag && (
-              <span className="hero-drag-hint" aria-hidden="true">
-                ↔ drag the shapes · press P for optional arcade
-              </span>
+              <div className="hero-hint-row">
+                <span className="hero-drag-hint" aria-hidden="true">
+                  ↔ drag the shapes · ⌘K commands · P for arcade
+                </span>
+                {(dirtyShapes || gravityOn) && (
+                  <button
+                    type="button"
+                    className="hero-reset-shapes"
+                    onClick={resetShapes}
+                  >
+                    Reset shapes ↺
+                  </button>
+                )}
+              </div>
             )}
           </div>
 
@@ -268,6 +370,7 @@ export default function Hero({ onPlayArcade }: { onPlayArcade: () => void }) {
               type="button"
               className="btn btn-blue"
               onClick={onPlayArcade}
+              data-cursor="Play"
               aria-haspopup="dialog"
             >
               Play Arcade ↗

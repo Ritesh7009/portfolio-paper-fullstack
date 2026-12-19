@@ -3,7 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import { PROFILE, type ExperienceItem } from '../data/content';
 import { Eyebrow, RollingHeadline } from './ui';
 
-export default function About({ experience }: { experience: ExperienceItem[] }) {
+export default function About({
+  experience,
+  onOpenResume,
+}: {
+  experience: ExperienceItem[];
+  onOpenResume: () => void;
+}) {
   const reduce = useReducedMotion();
   const hlRef = useRef<HTMLSpanElement>(null);
   const [drawn, setDrawn] = useState(false);
@@ -137,6 +143,18 @@ export default function About({ experience }: { experience: ExperienceItem[] }) 
                 <dd>{PROFILE.base}</dd>
               </div>
             </dl>
+            <div className="ticket-actions">
+              <button type="button" className="btn btn-yellow" onClick={onOpenResume} aria-haspopup="dialog">
+                View Resume
+              </button>
+              <a
+                href={PROFILE.resumePath}
+                download="Ritesh_Choubey_Resume.pdf"
+                className="btn"
+              >
+                PDF ↓
+              </a>
+            </div>
           </motion.aside>
         </div>
 

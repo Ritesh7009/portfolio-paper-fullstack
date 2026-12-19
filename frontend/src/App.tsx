@@ -1,20 +1,32 @@
-import { AnimatePresence, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion';
 import Lenis from 'lenis';
 import { useCallback, useEffect, useState } from 'react';
 import About from './components/About';
 import Achievements from './components/Achievements';
 import CaseStudyPage from './components/CaseStudyPage';
+import CommandPalette from './components/CommandPalette';
 import Contact from './components/Contact';
+import CustomCursor from './components/CustomCursor';
 import Footer from './components/Footer';
 import Hero from './components/Hero';
+import InfoTerminal from './components/InfoTerminal';
 import Marquee from './components/Marquee';
-import Nav from './components/Nav';
+import Nav, { scrollToId } from './components/Nav';
 import PaperArcade from './components/PaperArcade';
+import PaperMascot from './components/PaperMascot';
+import ResumeModal from './components/ResumeModal';
 import Stack from './components/Stack';
 import Work from './components/Work';
 import { ConfettiCanvas, CursorTrail } from './components/ui';
 import { ACHIEVEMENTS, EXPERIENCE, PROJECTS, SKILL_DRAWERS } from './data/content';
-import { loadSiteData, type SiteData } from './lib/api';
+import { confettiBurst, loadSiteData, type SiteData } from './lib/api';
+import { readMotionPref, writeMotionPref } from './lib/motion';
+
+const KONAMI = [
+  'arrowup', 'arrowup', 'arrowdown', 'arrowdown',
+  'arrowleft', 'arrowright', 'arrowleft', 'arrowright',
+  'b', 'a',
+];
 
 function parseProjectSlug(pathname: string): string | null {
   const m = /^\/projects\/([a-z0-9-]+)\/?$/.exec(pathname);
@@ -22,7 +34,10 @@ function parseProjectSlug(pathname: string): string | null {
 }
 
 export default function App() {
-  const reduce = useReducedMotion();
+  const sysReduce = useReducedMotion();
+  const [motionOff, setMotionOff] = useState<boolean>(() => readMotionPref());
+  const reduce = Boolean(sysReduce) || motionOff;
+
   const [data, setData] = useState<SiteData>({
     projects: PROJECTS,
     drawers: SKILL_DRAWERS,
@@ -31,9 +46,21 @@ export default function App() {
     fromApi: false,
   });
   const [arcadeOpen, setArcadeOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
+  const [gravityOn, setGravityOn] = useState(false);
   const [activeSlug, setActiveSlug] = useState<string | null>(() =>
     parseProjectSlug(window.location.pathname),
   );
+
+  const toggleMotion = useCallback(() => {
+    setMotionOff((prev) => {
+      const next = !prev;
+      writeMotionPref(next);
+      return next;
+    });
+  }, []);
 
   /* Live content from the API, bundled fallback if the backend is down. */
   useEffect(() => {
@@ -73,6 +100,28 @@ export default function App() {
     }, 60);
   }, [reduce]);
 
+  const navigateSection = useCallback(
+    (id: string) => {
+      if (activeSlug) {
+        history.pushState({}, '', `/#${id}`);
+        setActiveSlug(null);
+        window.setTimeout(() => scrollToId(id), 80);
+      } else {
+        scrollToId(id);
+      }
+    },
+    [activeSlug],
+  );
+
+  const toggleGravity = useCallback(() => {
+    if (activeSlug) {
+      history.pushState({}, '', '/');
+      setActiveSlug(null);
+    }
+    setGravityOn((g) => !g);
+    window.setTimeout(() => scrollToId('home'), 40);
+  }, [activeSlug]);
+
   /* Lenis smooth scroll on homepage only (skipped for reduced motion and case-study pages). */
   useEffect(() => {
     if (reduce || activeSlug) return;
@@ -91,13 +140,41 @@ export default function App() {
     };
   }, [reduce, activeSlug]);
 
-  /* Optional arcade shortcut: press P when not typing in an input. */
+  /* Global keyboard shortcuts: Ctrl/Cmd+K command palette, P arcade, ` terminal, Konami code Easter egg. */
   useEffect(() => {
+    let konamiIdx = 0;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== 'p' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const lower = e.key.toLowerCase();
+      if ((e.metaKey || e.ctrlKey) && lower === 'k') {
+        e.preventDefault();
+        setPaletteOpen((open) => !open);
+        return;
+      }
+
       const target = e.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(target.tagName)) return;
-      setArcadeOpen(true);
+      const isTyping = target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+      if (isTyping) return;
+
+      if (lower === KONAMI[konamiIdx]) {
+        konamiIdx += 1;
+        if (konamiIdx === KONAMI.length) {
+          konamiIdx = 0;
+          confettiBurst(window.innerWidth / 2, window.innerHeight / 2);
+          setArcadeOpen(true);
+        }
+      } else {
+        konamiIdx = lower === KONAMI[0] ? 1 : 0;
+      }
+
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (target && ['BUTTON', 'A'].includes(target.tagName)) return;
+
+      if (lower === 'p') {
+        setArcadeOpen(true);
+      } else if (e.key === '`') {
+        e.preventDefault();
+        setTerminalOpen((t) => !t);
+      }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -106,47 +183,107 @@ export default function App() {
   const activeIndex = activeSlug ? data.projects.findIndex((p) => p.id === activeSlug) : -1;
   const activeProject = activeIndex >= 0 ? data.projects[activeIndex] : undefined;
 
-  if (activeProject) {
-    const nextProject = data.projects[(activeIndex + 1) % data.projects.length] ?? activeProject;
-    const prevProject =
-      data.projects[(activeIndex - 1 + data.projects.length) % data.projects.length] ?? activeProject;
-    return (
-      <>
-        <div className="grain" aria-hidden="true" />
-        <ConfettiCanvas />
-        <CaseStudyPage
-          project={activeProject}
-          nextProject={nextProject}
-          prevProject={prevProject}
-          onBack={closeProject}
-          onSelectProject={openProject}
-        />
-      </>
-    );
-  }
-
   return (
-    <>
-      <a className="skip-link" href="#work">
-        Skip to projects
-      </a>
-      <div className="grain" aria-hidden="true" />
-      <Nav onPlayArcade={() => setArcadeOpen(true)} />
-      <CursorTrail />
-      <ConfettiCanvas />
-      <main>
-        <Hero onPlayArcade={() => setArcadeOpen(true)} />
-        <Marquee />
-        <Work projects={data.projects} onOpenProject={openProject} />
-        <About experience={data.experience} />
-        <Stack drawers={data.drawers} />
-        <Achievements achievements={data.achievements} />
-        <Contact />
-      </main>
-      <Footer onPlayArcade={() => setArcadeOpen(true)} />
+    <MotionConfig reducedMotion={motionOff ? 'always' : 'user'}>
+      {activeProject ? (
+        <>
+          <div className="grain" aria-hidden="true" />
+          <CustomCursor motionOff={motionOff} />
+          <ConfettiCanvas />
+          <CaseStudyPage
+            project={activeProject}
+            nextProject={data.projects[(activeIndex + 1) % data.projects.length] ?? activeProject}
+            prevProject={
+              data.projects[(activeIndex - 1 + data.projects.length) % data.projects.length] ?? activeProject
+            }
+            onBack={closeProject}
+            onSelectProject={openProject}
+          />
+        </>
+      ) : (
+        <>
+          <a className="skip-link" href="#work">
+            Skip to projects
+          </a>
+          <div className="grain" aria-hidden="true" />
+          <Nav
+            onPlayArcade={() => setArcadeOpen(true)}
+            onOpenPalette={() => setPaletteOpen(true)}
+          />
+          <CustomCursor motionOff={motionOff} />
+          {!motionOff && <CursorTrail />}
+          <ConfettiCanvas />
+          <main>
+            <Hero
+              onPlayArcade={() => setArcadeOpen(true)}
+              gravityOn={gravityOn}
+              onResetGravity={() => setGravityOn(false)}
+              motionOff={motionOff}
+            />
+            <Marquee />
+            <Work projects={data.projects} onOpenProject={openProject} motionOff={motionOff} />
+            <About experience={data.experience} onOpenResume={() => setResumeOpen(true)} />
+            <Stack
+              drawers={data.drawers}
+              projects={data.projects}
+              onOpenProject={openProject}
+              motionOff={motionOff}
+            />
+            <Achievements achievements={data.achievements} motionOff={motionOff} />
+            <Contact />
+          </main>
+          <Footer
+            onPlayArcade={() => setArcadeOpen(true)}
+            onOpenPalette={() => setPaletteOpen(true)}
+            motionOff={motionOff}
+            onToggleMotion={toggleMotion}
+          />
+          <PaperMascot
+            motionOff={motionOff}
+            onOpenArcade={() => setArcadeOpen(true)}
+            onOpenTerminal={() => setTerminalOpen(true)}
+            onToggleGravity={toggleGravity}
+            gravityOn={gravityOn}
+          />
+        </>
+      )}
+
       <AnimatePresence>
         {arcadeOpen && <PaperArcade onClose={() => setArcadeOpen(false)} />}
       </AnimatePresence>
-    </>
+      <AnimatePresence>
+        {paletteOpen && (
+          <CommandPalette
+            projects={data.projects}
+            gravityOn={gravityOn}
+            motionOff={motionOff}
+            onClose={() => setPaletteOpen(false)}
+            onNavigateSection={navigateSection}
+            onOpenProject={openProject}
+            onOpenResume={() => setResumeOpen(true)}
+            onOpenArcade={() => setArcadeOpen(true)}
+            onOpenTerminal={() => setTerminalOpen(true)}
+            onToggleGravity={toggleGravity}
+            onToggleMotion={toggleMotion}
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {resumeOpen && <ResumeModal onClose={() => setResumeOpen(false)} motionOff={motionOff} />}
+      </AnimatePresence>
+      <AnimatePresence>
+        {terminalOpen && (
+          <InfoTerminal
+            projects={data.projects}
+            motionOff={motionOff}
+            onClose={() => setTerminalOpen(false)}
+            onOpenProject={openProject}
+            onOpenArcade={() => setArcadeOpen(true)}
+            onToggleGravity={toggleGravity}
+            onOpenResume={() => setResumeOpen(true)}
+          />
+        )}
+      </AnimatePresence>
+    </MotionConfig>
   );
 }

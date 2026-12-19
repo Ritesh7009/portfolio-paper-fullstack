@@ -1,5 +1,6 @@
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import { SPRINGS } from '../lib/motion';
 
 const LINKS = [
   { id: 'work', label: 'Work' },
@@ -20,7 +21,13 @@ export function scrollToId(id: string) {
   }
 }
 
-export default function Nav({ onPlayArcade }: { onPlayArcade: () => void }) {
+export default function Nav({
+  onPlayArcade,
+  onOpenPalette,
+}: {
+  onPlayArcade: () => void;
+  onOpenPalette: () => void;
+}) {
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.4 });
   const [compact, setCompact] = useState(false);
@@ -70,17 +77,38 @@ export default function Nav({ onPlayArcade }: { onPlayArcade: () => void }) {
           RK<em>C</em>
         </a>
         <nav className="links" aria-label="Primary">
-          {LINKS.map((l) => (
-            <a
-              key={l.id}
-              href={`#${l.id}`}
-              onClick={(e) => go(e, l.id)}
-              className={`nav-link${'cta' in l && l.cta ? ' nav-cta' : ''}${active === l.id ? ' active' : ''}`}
-              aria-current={active === l.id ? 'true' : undefined}
-            >
-              {l.label === 'Wins' ? 'Achievements' : l.label}
-            </a>
-          ))}
+          {LINKS.map((l) => {
+            const isActive = active === l.id;
+            const isCta = 'cta' in l && l.cta;
+            return (
+              <a
+                key={l.id}
+                href={`#${l.id}`}
+                onClick={(e) => go(e, l.id)}
+                className={`nav-link${isCta ? ' nav-cta' : ''}${isActive ? ' active' : ''}`}
+                aria-current={isActive ? 'true' : undefined}
+              >
+                {isActive && !isCta && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    className="nav-active-bg"
+                    transition={SPRINGS.crisp}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="nav-link-text">{l.label === 'Wins' ? 'Achievements' : l.label}</span>
+              </a>
+            );
+          })}
+          <button
+            type="button"
+            className="nav-link nav-cmd-btn"
+            onClick={onOpenPalette}
+            aria-label="Open command palette (Ctrl+K)"
+            title="Command palette (Ctrl+K / ⌘K)"
+          >
+            ⌘K
+          </button>
           <button
             type="button"
             className="nav-link nav-arcade-btn"

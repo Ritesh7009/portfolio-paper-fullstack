@@ -1,4 +1,7 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { useState } from 'react';
 import type { ArchitectureNode, Project } from '../data/content';
+import { SPRINGS } from '../lib/motion';
 
 const TONE_COLORS: Record<ArchitectureNode['tone'], { bg: string; fg: string }> = {
   paper: { bg: '#fffdf6', fg: '#16130e' },
@@ -9,11 +12,12 @@ const TONE_COLORS: Record<ArchitectureNode['tone'], { bg: string; fg: string }> 
 };
 
 /**
- * Hand-crafted editorial SVG architecture diagram matching the Paper Portfolio palette.
- * Visualizes each project's real verified components and data flow.
+ * Interactive hand-crafted editorial SVG architecture diagram.
+ * Click or focus any node to highlight its connected data flow and inspect its role.
  */
 export default function ArchitectureDiagram({ project }: { project: Project }) {
   const { nodes, edges, caption } = project.architecture;
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const count = nodes.length;
   const nodeW = 156;
   const nodeH = 74;
@@ -21,7 +25,6 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
   const padX = 28;
   const padY = 34;
 
-  // Layout nodes in a clean 1-row flow for <=4 nodes, or 2-row flow for 5+ nodes.
   const isTwoRow = count > 4;
   const topCount = isTwoRow ? 3 : count;
   const cols = isTwoRow ? 3 : count;
@@ -31,9 +34,8 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
   const positions = new Map<string, { x: number; y: number }>();
   nodes.forEach((n, i) => {
     if (!isTwoRow || i < topCount) {
-      const col = i;
       positions.set(n.id, {
-        x: padX + col * (nodeW + gapX),
+        x: padX + i * (nodeW + gapX),
         y: padY,
       });
     } else {
@@ -49,9 +51,40 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
   });
 
   const markerId = `arrow-${project.id}`;
+  const activeNode = selectedId ? nodes.find((n) => n.id === selectedId) : undefined;
+  const relatedIds = new Set<string>();
+  if (selectedId) {
+    relatedIds.add(selectedId);
+    for (const e of edges) {
+      if (e.from === selectedId) relatedIds.add(e.to);
+      if (e.to === selectedId) relatedIds.add(e.from);
+    }
+  }
+
+  const incoming = selectedId
+    ? edges
+        .filter((e) => e.to === selectedId)
+        .map((e) => nodes.find((n) => n.id === e.from)?.label)
+        .filter((v): v is string => Boolean(v))
+    : [];
+  const outgoing = selectedId
+    ? edges
+        .filter((e) => e.from === selectedId)
+        .map((e) => nodes.find((n) => n.id === e.to)?.label)
+        .filter((v): v is string => Boolean(v))
+    : [];
 
   return (
     <figure className="arch-figure">
+      <div className="arch-hint-bar">
+        <span>Click any component node to inspect its connections</span>
+        {selectedId && (
+          <button type="button" className="arch-clear-btn" onClick={() => setSelectedId(null)}>
+            Clear selection
+          </button>
+        )}
+      </div>
+
       <div className="arch-scroll">
         <svg
           className="arch-svg"
@@ -73,7 +106,6 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
             </marker>
           </defs>
 
-          {/* Subtle drafting dot grid */}
           <pattern id={`dots-${project.id}`} width="20" height="20" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r="1.2" fill="rgba(22,19,14,0.16)" />
           </pattern>
@@ -84,12 +116,12 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
             const a = positions.get(e.from);
             const b = positions.get(e.to);
             if (!a || !b) return null;
+            const isConnected = !selectedId || e.from === selectedId || e.to === selectedId;
+            const isHighlighted = Boolean(selectedId) && isConnected;
             const ax = a.x + nodeW / 2;
             const ay = a.y + nodeH / 2;
             const bx = b.x + nodeW / 2;
             const by = b.y + nodeH / 2;
-
-            // Connect from closest horizontal/vertical side
             const dx = bx - ax;
             const dy = by - ay;
             let x1 = ax;
@@ -114,14 +146,19 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
             const isReturn = e.label === 'Feedback';
 
             return (
-              <g key={`${e.from}-${e.to}-${idx}`}>
+              <g
+                key={`${e.from}-${e.to}-${idx}`}
+                opacity={isConnected ? 1 : 0.2}
+                style={{ transition: 'opacity 180ms ease' }}
+              >
                 {isReturn ? (
                   <path
                     d={`M ${ax} ${a.y + nodeH} L ${ax} ${svgH - 16} L ${bx} ${svgH - 16} L ${bx} ${b.y + nodeH + 4}`}
                     fill="none"
-                    stroke="#16130e"
-                    strokeWidth="2.2"
+                    stroke={isHighlighted ? '#2b4bff' : '#16130e'}
+                    strokeWidth={isHighlighted ? 3 : 2.2}
                     strokeDasharray="6 5"
+                    className={isHighlighted ? 'arch-edge-flow' : undefined}
                     markerEnd={`url(#${markerId})`}
                   />
                 ) : (
@@ -130,8 +167,10 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
                     y1={y1}
                     x2={x2}
                     y2={y2}
-                    stroke="#16130e"
-                    strokeWidth="2.2"
+                    stroke={isHighlighted ? '#2b4bff' : '#16130e'}
+                    strokeWidth={isHighlighted ? 3 : 2.2}
+                    strokeDasharray={isHighlighted ? '7 5' : undefined}
+                    className={isHighlighted ? 'arch-edge-flow' : undefined}
                     markerEnd={`url(#${markerId})`}
                   />
                 )}
@@ -144,7 +183,7 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
                       height="18"
                       rx="3"
                       fill="#f4efe4"
-                      stroke="#16130e"
+                      stroke={isHighlighted ? '#2b4bff' : '#16130e'}
                       strokeWidth="1.2"
                     />
                     <text
@@ -163,23 +202,41 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
             );
           })}
 
-          {/* Nodes */}
+          {/* Interactive nodes */}
           {nodes.map((n) => {
             const p = positions.get(n.id);
             if (!p) return null;
             const colors = TONE_COLORS[n.tone];
+            const isActive = selectedId === n.id;
+            const isDimmed = Boolean(selectedId) && !relatedIds.has(n.id);
+            const toggle = () => setSelectedId((curr) => (curr === n.id ? null : n.id));
             return (
-              <g key={n.id} transform={`translate(${p.x}, ${p.y})`}>
-                {/* Hard offset shadow */}
-                <rect x="5" y="5" width={nodeW} height={nodeH} fill="#16130e" />
+              <g
+                key={n.id}
+                transform={`translate(${p.x}, ${p.y})`}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isActive}
+                aria-label={`${n.label} — ${n.sublabel}`}
+                className="arch-node"
+                opacity={isDimmed ? 0.35 : 1}
+                onClick={toggle}
+                onKeyDown={(ev) => {
+                  if (ev.key === 'Enter' || ev.key === ' ') {
+                    ev.preventDefault();
+                    toggle();
+                  }
+                }}
+              >
+                <rect x={isActive ? 7 : 5} y={isActive ? 7 : 5} width={nodeW} height={nodeH} fill="#16130e" />
                 <rect
                   x="0"
                   y="0"
                   width={nodeW}
                   height={nodeH}
                   fill={colors.bg}
-                  stroke="#16130e"
-                  strokeWidth="2.2"
+                  stroke={isActive ? '#2b4bff' : '#16130e'}
+                  strokeWidth={isActive ? 3.2 : 2.2}
                 />
                 <text
                   x={nodeW / 2}
@@ -209,6 +266,24 @@ export default function ArchitectureDiagram({ project }: { project: Project }) {
           })}
         </svg>
       </div>
+
+      <AnimatePresence mode="wait">
+        {activeNode && (
+          <motion.div
+            key={activeNode.id}
+            className="arch-detail"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={SPRINGS.crisp}
+          >
+            <strong>{activeNode.label}</strong> ({activeNode.sublabel})
+            {incoming.length > 0 && <span> · Receives from: {incoming.join(', ')}</span>}
+            {outgoing.length > 0 && <span> · Sends to: {outgoing.join(', ')}</span>}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <figcaption className="arch-caption">Fig. {project.num} — {caption}</figcaption>
     </figure>
   );

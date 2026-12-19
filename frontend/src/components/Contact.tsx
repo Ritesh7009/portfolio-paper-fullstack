@@ -156,6 +156,19 @@ export default function Contact() {
                 <button type="submit" className="btn btn-red" disabled={sending} aria-busy={sending}>
                   {sending ? 'Sending…' : 'Send message →'}
                 </button>
+                <AnimatePresence>
+                  {status?.kind === 'ok' && (
+                    <motion.div
+                      className="sent-stamp"
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.5, rotate: -14 }}
+                      animate={{ opacity: 1, scale: 1, rotate: -4 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ type: 'spring', stiffness: 300, damping: 16 }}
+                    >
+                      Sealed &amp; Delivered
+                    </motion.div>
+                  )}
+                </AnimatePresence>
                 <p className={`form-status${status ? ` ${status.kind}` : ''}`} role="status" aria-live="polite">
                   {status?.text ?? ''}
                 </p>

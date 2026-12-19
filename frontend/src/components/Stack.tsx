@@ -1,7 +1,8 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import type { SkillDrawer, SkillItem } from '../data/content';
+import type { Project, SkillDrawer, SkillItem } from '../data/content';
 import { confettiBurst } from '../lib/api';
+import { SPRINGS } from '../lib/motion';
 import { Eyebrow, RollingHeadline } from './ui';
 
 function Drawer({
@@ -10,16 +11,17 @@ function Drawer({
   selectedId,
   onSelect,
   canDrag,
+  reduce,
 }: {
   drawer: SkillDrawer;
   resetSignal: number;
   selectedId: string | null;
   onSelect: (skill: SkillItem) => void;
   canDrag: boolean;
+  reduce: boolean;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [localReset, setLocalReset] = useState(0);
-  const reduce = useReducedMotion();
   const epoch = `${resetSignal}-${localReset}`;
 
   return (
@@ -28,7 +30,7 @@ function Drawer({
       initial={reduce ? false : { opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-50px' }}
-      transition={{ type: 'spring', stiffness: 125, damping: 19 }}
+      transition={SPRINGS.paper}
     >
       <div className={`drawer-head ${drawer.accent}`}>
         <span>{drawer.title}</span>
@@ -51,10 +53,12 @@ function Drawer({
               type="button"
               className={`skill-toy ${drawer.accent}${isSelected ? ' selected' : ''}${skill.status === 'learning' ? ' learning' : ''}`}
               style={{ rotate: i % 2 ? 1.2 : -1.2 }}
-              drag={canDrag}
+              data-cursor={canDrag ? 'Drag / Tap' : undefined}
+              drag={canDrag && !reduce}
               dragConstraints={boxRef}
-              dragElastic={0.12}
-              dragMomentum={false}
+              dragElastic={0.14}
+              dragMomentum={!reduce}
+              dragTransition={{ bounceStiffness: 260, bounceDamping: 20, power: 0.2 }}
               whileHover={reduce ? undefined : { scale: 1.05, rotate: 0 }}
               whileTap={{ scale: 0.95 }}
               whileDrag={{ scale: 1.1, rotate: 2, zIndex: 6 }}
@@ -72,12 +76,23 @@ function Drawer({
   );
 }
 
-export default function Stack({ drawers }: { drawers: SkillDrawer[] }) {
+export default function Stack({
+  drawers,
+  projects,
+  onOpenProject,
+  motionOff,
+}: {
+  drawers: SkillDrawer[];
+  projects: Project[];
+  onOpenProject: (id: string) => void;
+  motionOff: boolean;
+}) {
   const [resetAll, setResetAll] = useState(0);
   const [canDrag, setCanDrag] = useState(false);
   const defaultSkill = drawers[0]?.skills[0] ?? null;
   const [selected, setSelected] = useState<SkillItem | null>(defaultSkill);
-  const reduce = useReducedMotion();
+  const sysReduce = useReducedMotion();
+  const reduce = Boolean(sysReduce) || motionOff;
 
   useEffect(() => {
     const mq = window.matchMedia('(pointer: fine)');
@@ -91,6 +106,11 @@ export default function Stack({ drawers }: { drawers: SkillDrawer[] }) {
     if (!selected && drawers[0]?.skills[0]) setSelected(drawers[0].skills[0]);
   }, [drawers, selected]);
 
+  const findProjectByName = (label: string) => {
+    const lower = label.toLowerCase();
+    return projects.find((p) => lower.includes(p.title.toLowerCase()) || p.id === lower);
+  };
+
   return (
     <section id="stack" className="stack section-pad" aria-label="Technical stack" style={{ paddingTop: 0 }}>
       <div className="frame">
@@ -103,9 +123,9 @@ export default function Stack({ drawers }: { drawers: SkillDrawer[] }) {
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.5 }}
         >
-          Click any technology to inspect how it is used, related projects, and whether it is
-          currently in active use or learning. No arbitrary proficiency percentages.
-          {canDrag ? ' Drag pieces freely inside each drawer.' : ''}
+          Click any technology to inspect how it is used, jump to related case studies, and see
+          whether it is active or currently learning. No fake proficiency percentages.
+          {canDrag && !reduce ? ' Drag pieces freely inside each drawer.' : ''}
         </motion.p>
 
         {/* Live inspector card for selected technology */}
@@ -119,7 +139,7 @@ export default function Stack({ drawers }: { drawers: SkillDrawer[] }) {
               initial={reduce ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              transition={SPRINGS.crisp}
             >
               <div className="inspector-head">
                 <div>
@@ -144,9 +164,23 @@ export default function Stack({ drawers }: { drawers: SkillDrawer[] }) {
                 <div>
                   <h4>Associated work</h4>
                   <ul className="work-tech">
-                    {selected.projects.map((p) => (
-                      <li key={p}>{p}</li>
-                    ))}
+                    {selected.projects.map((pName) => {
+                      const match = findProjectByName(pName);
+                      if (match) {
+                        return (
+                          <li key={pName} className="linked-proj">
+                            <button
+                              type="button"
+                              className="proj-link-chip"
+                              onClick={() => onOpenProject(match.id)}
+                            >
+                              {pName} ↗
+                            </button>
+                          </li>
+                        );
+                      }
+                      return <li key={pName}>{pName}</li>;
+                    })}
                   </ul>
                 </div>
               </div>
@@ -163,6 +197,7 @@ export default function Stack({ drawers }: { drawers: SkillDrawer[] }) {
               selectedId={selected?.id ?? null}
               onSelect={setSelected}
               canDrag={canDrag}
+              reduce={reduce}
             />
           ))}
         </div>

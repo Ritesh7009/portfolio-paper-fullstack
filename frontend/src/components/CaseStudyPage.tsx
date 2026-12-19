@@ -1,9 +1,57 @@
-import { motion, useReducedMotion } from 'framer-motion';
-import { useEffect } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { SITE_ORIGIN, type Project } from '../data/content';
+import { SPRINGS } from '../lib/motion';
 import ArchitectureDiagram from './ArchitectureDiagram';
 import { ProjectVisual } from './CaseSheet';
 import { JaggedEdge } from './ui';
+
+function DetailPanel({
+  title,
+  count,
+  defaultOpen = false,
+  children,
+}: {
+  title: string;
+  count?: number;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const reduce = useReducedMotion();
+  return (
+    <div className={`detail-panel${open ? ' open' : ''}`}>
+      <button
+        type="button"
+        className="detail-panel-head"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+      >
+        <span>
+          {title}
+          {count !== undefined ? ` (${count})` : ''}
+        </span>
+        <span className="detail-panel-icon" aria-hidden="true">
+          {open ? '−' : '+'}
+        </span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            className="detail-panel-body"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            style={{ overflow: 'hidden' }}
+          >
+            <div className="detail-panel-inner">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 export default function CaseStudyPage({
   project,
@@ -19,9 +67,11 @@ export default function CaseStudyPage({
   onSelectProject: (id: string) => void;
 }) {
   const reduce = useReducedMotion();
+  const [zoomed, setZoomed] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
+    setZoomed(false);
 
     const prevTitle = document.title;
     const descEl = document.querySelector('meta[name="description"]');
@@ -40,6 +90,15 @@ export default function CaseStudyPage({
       if (canonicalEl) canonicalEl.setAttribute('href', prevCanonical);
     };
   }, [project]);
+
+  useEffect(() => {
+    if (!zoomed) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomed(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [zoomed]);
 
   return (
     <div className="case-page">
@@ -67,7 +126,7 @@ export default function CaseStudyPage({
             className="case-hero"
             initial={reduce ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ type: 'spring', stiffness: 150, damping: 22 }}
+            transition={SPRINGS.paper}
           >
             <p className="eyebrow">
               Case study / {project.num} · {project.status}
@@ -103,8 +162,30 @@ export default function CaseStudyPage({
             </div>
           </motion.header>
 
-          <div className="case-visual-frame">
-            <ProjectVisual project={project} />
+          {/* Animos-inspired editorial browser frame with click-to-zoom lightbox */}
+          <div className="browser-demo-frame">
+            <div className="browser-demo-bar">
+              <span className="browser-demo-url">
+                {project.live ? project.live.replace(/^https?:\/\//, '') : `${project.id}.local`}
+              </span>
+              {project.screenshot && (
+                <button
+                  type="button"
+                  className="browser-demo-zoom"
+                  onClick={() => setZoomed(true)}
+                  aria-label={`Enlarge ${project.title} screenshot`}
+                >
+                  Zoom ↗
+                </button>
+              )}
+            </div>
+            <div
+              className="case-visual-frame in-browser"
+              onClick={project.screenshot ? () => setZoomed(true) : undefined}
+              style={project.screenshot ? { cursor: 'zoom-in' } : undefined}
+            >
+              <ProjectVisual project={project} />
+            </div>
           </div>
 
           <section className="case-section case-grid-two" aria-label="Problem and solution">
@@ -124,19 +205,13 @@ export default function CaseStudyPage({
             <ArchitectureDiagram project={project} />
           </section>
 
-          <section className="case-section case-grid-two" aria-label="Technical implementation and contributions">
-            <div className="case-card">
-              <h2>Technical implementation</h2>
-              <ul>
-                {project.implementation.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
+          <section className="case-section case-grid-two" aria-label="Contributions and stack">
             <div className="case-card accent-paper">
               <h2>My contributions</h2>
               <p>{project.contribution}</p>
-              <h3 className="case-subhead">Technologies used</h3>
+            </div>
+            <div className="case-card">
+              <h2>Technologies used</h2>
               <ul className="chip-row" aria-label="Technologies">
                 {project.tech.map((t) => (
                   <li key={t} className="chip">
@@ -147,23 +222,33 @@ export default function CaseStudyPage({
             </div>
           </section>
 
-          <section className="case-section case-grid-two" aria-label="Engineering challenges and verified results">
-            <div className="case-card">
-              <h2>Engineering challenges</h2>
-              <ul>
-                {project.challenges.map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="case-card accent-ink">
-              <h2>Verified testing &amp; status</h2>
-              <ul>
-                {project.outcomes.map((o) => (
-                  <li key={o}>{o}</li>
-                ))}
-              </ul>
-              <p className="case-verification-note">{project.verification}</p>
+          {/* Expandable engineering detail panels */}
+          <section className="case-section" aria-label="Engineering deep dive">
+            <p className="eyebrow">Deep dive</p>
+            <h2>Engineering details</h2>
+            <div className="detail-panel-stack">
+              <DetailPanel title="Technical implementation" count={project.implementation.length} defaultOpen>
+                <ul>
+                  {project.implementation.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </DetailPanel>
+              <DetailPanel title="Engineering challenges" count={project.challenges.length} defaultOpen>
+                <ul>
+                  {project.challenges.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>
+              </DetailPanel>
+              <DetailPanel title="Verified testing & status" count={project.outcomes.length} defaultOpen>
+                <ul>
+                  {project.outcomes.map((o) => (
+                    <li key={o}>{o}</li>
+                  ))}
+                </ul>
+                <p className="case-verification-note dark">{project.verification}</p>
+              </DetailPanel>
             </div>
           </section>
 
@@ -193,6 +278,40 @@ export default function CaseStudyPage({
           </nav>
         </article>
       </main>
+
+      <AnimatePresence>
+        {zoomed && project.screenshot && (
+          <motion.div
+            className="lightbox-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setZoomed(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${project.title} enlarged screenshot`}
+          >
+            <button
+              type="button"
+              className="sheet-close lightbox-close"
+              onClick={() => setZoomed(false)}
+              aria-label="Close screenshot preview"
+            >
+              ✕
+            </button>
+            <motion.img
+              src={project.screenshot}
+              alt={project.screenshotAlt ?? `${project.title} screenshot`}
+              className="lightbox-img"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
+              transition={SPRINGS.crisp}
+              onClick={(e) => e.stopPropagation()}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <JaggedEdge fill="#16130e" />
       <footer className="footer">

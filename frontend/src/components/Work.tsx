@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } 
 import { useEffect, useState } from 'react';
 import type { Project } from '../data/content';
 import { confettiBurst } from '../lib/api';
+import { SPRINGS } from '../lib/motion';
 import CaseSheet, { ProjectVisual } from './CaseSheet';
 import { Eyebrow, JaggedEdge, RollingHeadline } from './ui';
 
@@ -11,14 +12,17 @@ function WorkCard({
   onOpenSheet,
   onOpenPage,
   onHover,
+  motionOff,
 }: {
   project: Project;
   index: number;
   onOpenSheet: (p: Project) => void;
   onOpenPage: (id: string) => void;
   onHover: (p: Project | null) => void;
+  motionOff: boolean;
 }) {
-  const reduce = useReducedMotion();
+  const sysReduce = useReducedMotion();
+  const reduce = Boolean(sysReduce) || motionOff;
   const rx = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
   const ry = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
 
@@ -29,7 +33,7 @@ function WorkCard({
       initial={reduce ? false : { opacity: 0, y: 50, rotate: index % 2 ? 0.9 : -0.9 }}
       whileInView={{ opacity: 1, y: 0, rotate: 0 }}
       viewport={{ once: true, margin: '-60px' }}
-      transition={{ type: 'spring', stiffness: 130, damping: 20, delay: Math.min(index * 0.06, 0.28) }}
+      transition={{ ...SPRINGS.paper, delay: Math.min(index * 0.06, 0.28) }}
       onMouseMove={(e) => {
         if (reduce || !window.matchMedia('(pointer: fine)').matches) return;
         const r = e.currentTarget.getBoundingClientRect();
@@ -57,6 +61,7 @@ function WorkCard({
               <a
                 href={`/projects/${project.id}/`}
                 className="work-title-link"
+                data-cursor="Open Case"
                 onClick={(e) => {
                   e.preventDefault();
                   onOpenPage(project.id);
@@ -84,6 +89,7 @@ function WorkCard({
             <a
               href={`/projects/${project.id}/`}
               className="work-action primary"
+              data-cursor="Open Case"
               onClick={(e) => {
                 e.preventDefault();
                 confettiBurst(e.clientX, e.clientY);
@@ -95,6 +101,7 @@ function WorkCard({
             <button
               type="button"
               className="work-action"
+              data-cursor="Inspect"
               onClick={() => onOpenSheet(project)}
               aria-haspopup="dialog"
             >
@@ -117,6 +124,7 @@ function WorkCard({
         <a
           href={`/projects/${project.id}/`}
           className="work-thumb"
+          data-cursor="Open Case"
           onClick={(e) => {
             e.preventDefault();
             onOpenPage(project.id);
@@ -133,14 +141,17 @@ function WorkCard({
 export default function Work({
   projects,
   onOpenProject,
+  motionOff,
 }: {
   projects: Project[];
   onOpenProject: (id: string) => void;
+  motionOff: boolean;
 }) {
   const [sheetProject, setSheetProject] = useState<Project | null>(null);
   const [hovered, setHovered] = useState<Project | null>(null);
   const [isFinePointer, setIsFinePointer] = useState(false);
-  const reduce = useReducedMotion();
+  const sysReduce = useReducedMotion();
+  const reduce = Boolean(sysReduce) || motionOff;
   const mx = useSpring(useMotionValue(0), { stiffness: 260, damping: 26, mass: 0.6 });
   const my = useSpring(useMotionValue(0), { stiffness: 260, damping: 26, mass: 0.6 });
 
@@ -158,9 +169,13 @@ export default function Work({
       className="work section-pad"
       aria-label="Selected work"
       onMouseMove={(e) => {
-        if (!isFinePointer) return;
-        mx.set(e.clientX);
-        my.set(e.clientY);
+        if (!isFinePointer || reduce) return;
+        const previewW = 280;
+        const previewH = 190;
+        const clampedX = Math.max(20, Math.min(window.innerWidth - previewW - 24, e.clientX + 24));
+        const clampedY = Math.max(20, Math.min(window.innerHeight - previewH - 24, e.clientY - 90));
+        mx.set(clampedX);
+        my.set(clampedY);
       }}
     >
       <div className="frame">
@@ -186,22 +201,23 @@ export default function Work({
               onOpenSheet={setSheetProject}
               onOpenPage={onOpenProject}
               onHover={setHovered}
+              motionOff={motionOff}
             />
           ))}
         </div>
       </div>
 
-      {/* Floating real screenshot preview on desktop fine pointers only */}
+      {/* Viewport-clamped floating real screenshot preview on desktop fine pointers only */}
       <AnimatePresence>
-        {isFinePointer && hovered && !sheetProject && (
+        {isFinePointer && !reduce && hovered && !sheetProject && (
           <motion.div
             key={hovered.id}
             className="cursor-preview"
             style={{ left: mx, top: my }}
-            initial={{ opacity: 0, scale: 0.86, rotate: 2.5 }}
-            animate={{ opacity: 1, scale: 1, rotate: -1.8 }}
-            exit={{ opacity: 0, scale: 0.9, rotate: 1.5 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+            initial={{ opacity: 0, scale: 0.86, rotate: 2.5, clipPath: 'inset(12% 0% 12% 0%)' }}
+            animate={{ opacity: 1, scale: 1, rotate: -1.6, clipPath: 'inset(0% 0% 0% 0%)' }}
+            exit={{ opacity: 0, scale: 0.9, rotate: 1.5, clipPath: 'inset(8% 0% 8% 0%)' }}
+            transition={SPRINGS.crisp}
             aria-hidden="true"
           >
             <ProjectVisual project={hovered} compact />
