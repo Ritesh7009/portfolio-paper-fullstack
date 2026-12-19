@@ -1,0 +1,14 @@
+services:
+  portfolio:
+    build: .
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: "4000"
+      DATA_DIR: /data
+    volumes:
+      - portfolio-data:/data
+    restart: unless-stopped
+
+volumes:
+  portfolio-data:
