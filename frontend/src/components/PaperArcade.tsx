@@ -62,6 +62,7 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
   const [playerName, setPlayerName] = useState('');
   const [submitMsg, setSubmitMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [panel, setPanel] = useState<'none' | 'help' | 'scores'>('none');
 
   const { soundOn, toggleSound, beep, suspendAudio } = useGameAudio();
 
@@ -93,6 +94,7 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
     setIsNewBest(false);
     setSubmitMsg(null);
     setConfirmClear(false);
+    setPanel('none');
     setPaused(false);
     inputRef.current = makeInput();
     sessionRef.current?.resetGame(targetGame, 'match', inputRef.current);
@@ -117,16 +119,12 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
     if (modeRef.current !== 'match') return;
     setPaused((prev) => {
       const next = !prev;
-      if (!next) {
-        inputRef.current.lastInputAt = performance.now();
-      } else {
-        inputRef.current.keys.clear();
-      }
+      if (!next) inputRef.current.lastInputAt = performance.now();
+      else inputRef.current.keys.clear();
       return next;
     });
   }, []);
 
-  // Initialize ArcadeSession once on mount, clean up on unmount.
   useEffect(() => {
     const session = new ArcadeSession(
       {
@@ -147,13 +145,9 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
         onOver: (won, finalScore) => {
           setGameOver({ won, score: finalScore });
           const res = recordHighScore(gameRef.current, finalScore);
-          if (res.isNewBest && finalScore > 0) {
-            setIsNewBest(true);
-          }
+          if (res.isNewBest && finalScore > 0) setIsNewBest(true);
           setLocalState(getGameLocalState(gameRef.current));
-          if (won || finalScore > 0) {
-            confettiBurst();
-          }
+          if (won || finalScore > 0) confettiBurst();
         },
         onCycleTag: () => {},
         beep,
@@ -168,7 +162,6 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
     };
   }, [beep, reduce, suspendAudio]);
 
-  // Focus trap, keyboard controls, and body scroll lock.
   useEffect(() => {
     const prevFocused = document.activeElement as HTMLElement | null;
     closeBtnRef.current?.focus();
@@ -207,17 +200,12 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
         const input = inputRef.current;
         input.keys.add(dir);
         input.lastInputAt = performance.now();
-        if (input.snakeQueue.length < 3) {
-          input.snakeQueue.push(dir);
-        }
+        if (input.snakeQueue.length < 3) input.snakeQueue.push(dir);
       }
       if (e.key === ' ') {
         e.preventDefault();
-        if (modeRef.current === 'match') {
-          togglePause();
-        } else {
-          startGame();
-        }
+        if (modeRef.current === 'match') togglePause();
+        else startGame();
       }
     };
 
@@ -238,7 +226,6 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
     };
   }, [onClose, startGame, suspendAudio, togglePause]);
 
-  // DPI-aware canvas loop — stops immediately on close, pause, tab hidden, or game over.
   useEffect(() => {
     const court = courtRef.current;
     const canvas = canvasRef.current;
@@ -301,9 +288,7 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
   const queueSnakeDir = (dir: Dir) => {
     const input = inputRef.current;
     input.lastInputAt = performance.now();
-    if (input.snakeQueue.length < 3) {
-      input.snakeQueue.push(dir);
-    }
+    if (input.snakeQueue.length < 3) input.snakeQueue.push(dir);
   };
 
   const holdDirStart = (dir: Dir) => {
@@ -355,6 +340,7 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
       text: `Saved ${gameOver.score} to your browser's local ${meta.label} leaderboard.`,
     });
     setPlayerName('');
+    setPanel('scores');
     confettiBurst();
   };
 
@@ -363,17 +349,14 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
     setLocalState(cleared);
     setIsNewBest(false);
     setConfirmClear(false);
-    setSubmitMsg({
-      kind: 'ok',
-      text: `Cleared saved local scores for ${meta.label}.`,
-    });
+    setSubmitMsg({ kind: 'ok', text: `Cleared saved local scores for ${meta.label}.` });
   };
 
   const displayedHighScore = Math.max(localState.highScore, mode === 'match' ? hud.primary : 0);
 
   return (
     <motion.div
-      className="pong-backdrop"
+      className="pong-backdrop arcade-backdrop"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -381,25 +364,28 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
     >
       <motion.div
         ref={modalRef}
-        className="pong-modal"
+        className="pong-modal arcade-modal-compact"
         role="dialog"
         aria-modal="true"
         aria-label="Paper Arcade"
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 40, scale: 0.97 }}
+        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={reduce ? { opacity: 0 } : { opacity: 0, y: 30, scale: 0.98 }}
-        transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+        exit={reduce ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
+        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
         onClick={(e) => e.stopPropagation()}
       >
-        <button ref={closeBtnRef} className="sheet-close" onClick={onClose} aria-label="Close Paper Arcade">
-          ✕
-        </button>
+        <div className="arcade-top-row">
+          <div>
+            <h3>Paper Arcade</h3>
+            <p className="arcade-mini-sub">Browser-local scores · Esc to close</p>
+          </div>
+          <button ref={closeBtnRef} className="sheet-close static-close" onClick={onClose} aria-label="Close Paper Arcade">
+            ✕
+          </button>
+        </div>
 
-        <p className="sheet-eyebrow">Optional distraction · 04 games · offline local scores</p>
-        <h3>Paper Arcade</h3>
-
-        {/* Game selection tabs */}
-        <div className="arcade-tabs" role="tablist" aria-label="Choose a game">
+        {/* Compact tabs */}
+        <div className="arcade-tabs compact" role="tablist" aria-label="Choose a game">
           {ARCADE_GAMES.map((g) => {
             const m = GAME_META[g];
             const active = game === g;
@@ -412,46 +398,37 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
                 className={`arcade-tab${active ? ' active' : ''}`}
                 onClick={() => selectTab(g)}
               >
-                <span className="num">{m.num}</span> {m.label}
+                {m.label}
               </button>
             );
           })}
         </div>
 
-        {/* Live score + local high score HUD */}
-        <div className="arcade-hud" aria-live="polite">
-          <div className="arcade-stat">
-            <span className="arcade-stat-label">
-              {game === 'pong' ? 'Match Score' : 'Score'}
-            </span>
-            <span className="arcade-stat-val">
-              {game === 'pong' ? `You ${hud.primary} — ${hud.secondary ?? 0} CPU` : hud.primary}
-            </span>
-          </div>
-          <div className="arcade-stat">
-            <span className="arcade-stat-label">High Score (local)</span>
-            <span className="arcade-stat-val">
-              {displayedHighScore}
-              {isNewBest && displayedHighScore > 0 && (
-                <span className="arcade-best-badge">New best</span>
-              )}
-            </span>
-          </div>
-          {hud.lives !== undefined ? (
-            <div className="arcade-stat">
-              <span className="arcade-stat-label">Lives</span>
-              <span className="arcade-stat-val">{hud.lives}</span>
-            </div>
-          ) : (
-            <div className="arcade-stat">
-              <span className="arcade-stat-label">Goal</span>
-              <span className="arcade-stat-val">{meta.goalLabel}</span>
-            </div>
-          )}
+        {/* Single-row compact HUD */}
+        <div className="arcade-hud compact" aria-live="polite">
+          <span className="arcade-pill-stat">
+            <strong>Score:</strong>{' '}
+            {game === 'pong' ? `You ${hud.primary} – ${hud.secondary ?? 0} CPU` : hud.primary}
+          </span>
+          <span className="arcade-pill-stat">
+            <strong>Best (local):</strong> {displayedHighScore}
+            {isNewBest && displayedHighScore > 0 && <span className="arcade-best-badge">New</span>}
+          </span>
+          <span className="arcade-pill-stat">
+            {hud.lives !== undefined ? (
+              <>
+                <strong>Lives:</strong> {hud.lives}
+              </>
+            ) : (
+              <>
+                <strong>Goal:</strong> {meta.goalLabel}
+              </>
+            )}
+          </span>
         </div>
 
-        {/* Live canvas */}
-        <div className="arcade-court-wrap" ref={courtRef}>
+        {/* Viewport-adaptive canvas */}
+        <div className="arcade-court-wrap compact" ref={courtRef}>
           <canvas
             ref={canvasRef}
             className="pong-court"
@@ -465,26 +442,14 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
             aria-label={`${meta.label} canvas. Controls: ${meta.controls}`}
           />
           {mode === 'demo' && (
-            <div className="arcade-overlay">
-              <p className="arcade-overlay-title">{meta.label}</p>
+            <div className="arcade-overlay compact">
               <p className="arcade-overlay-label">{meta.controls}</p>
-              <button type="button" className="btn btn-red" onClick={() => startGame(game)}>
-                Play {meta.label} →
-              </button>
             </div>
           )}
           {mode === 'match' && paused && (
             <div className="arcade-overlay">
               <p className="arcade-overlay-title">Paused</p>
-              <p className="arcade-overlay-label">Press Space or click Resume to keep playing</p>
-              <div className="arcade-overlay-actions">
-                <button type="button" className="btn btn-red" onClick={togglePause}>
-                  Resume
-                </button>
-                <button type="button" className="btn" onClick={() => startGame(game)}>
-                  Restart
-                </button>
-              </div>
+              <p className="arcade-overlay-label">Press Space or Resume to continue</p>
             </div>
           )}
           {mode === 'over' && gameOver && (
@@ -493,24 +458,21 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
                 {game === 'pong' ? (gameOver.won ? 'You won!' : 'CPU won') : 'Run complete'}
               </p>
               <p className="arcade-overlay-label">
-                Final Score: {gameOver.score} · High Score: {displayedHighScore}
+                Score: {gameOver.score} · Best: {displayedHighScore}
               </p>
-              <button type="button" className="btn btn-red" onClick={() => startGame(game)}>
-                Play again →
-              </button>
             </div>
           )}
         </div>
 
-        {/* Play, Pause, Restart, and Sound controls */}
-        <div className="pong-bar">
+        {/* Single primary control strip — zero duplicate Play buttons */}
+        <div className="pong-bar compact">
           {mode === 'match' ? (
             <button type="button" className="btn btn-red" onClick={togglePause}>
               {paused ? 'Resume' : 'Pause'}
             </button>
           ) : (
             <button type="button" className="btn btn-red" onClick={() => startGame(game)}>
-              Play
+              {mode === 'over' ? 'Play again' : 'Play'}
             </button>
           )}
           <button type="button" className="btn" onClick={() => startGame(game)}>
@@ -524,25 +486,33 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
           >
             Sound: {soundOn ? 'On' : 'Off'}
           </button>
+          <button
+            type="button"
+            className={`btn${panel === 'help' ? ' btn-yellow' : ''}`}
+            onClick={() => setPanel((p) => (p === 'help' ? 'none' : 'help'))}
+            aria-expanded={panel === 'help'}
+          >
+            Instructions
+          </button>
+          <button
+            type="button"
+            className={`btn${panel === 'scores' ? ' btn-yellow' : ''}`}
+            onClick={() => setPanel((p) => (p === 'scores' ? 'none' : 'scores'))}
+            aria-expanded={panel === 'scores'}
+          >
+            Scores ({localState.entries.length})
+          </button>
         </div>
 
-        {/* Touch controls for mobile / pointer-free play */}
+        {/* Touch controls (visible on mobile/tablet) */}
         <div className="arcade-touch-pad" aria-label="Touch controls">
           {game === 'snake' ? (
             <div className="dpad">
-              <button type="button" onClick={() => queueSnakeDir('up')} aria-label="Move up">
-                ↑
-              </button>
+              <button type="button" onClick={() => queueSnakeDir('up')} aria-label="Move up">↑</button>
               <div className="dpad-mid">
-                <button type="button" onClick={() => queueSnakeDir('left')} aria-label="Move left">
-                  ←
-                </button>
-                <button type="button" onClick={() => queueSnakeDir('down')} aria-label="Move down">
-                  ↓
-                </button>
-                <button type="button" onClick={() => queueSnakeDir('right')} aria-label="Move right">
-                  →
-                </button>
+                <button type="button" onClick={() => queueSnakeDir('left')} aria-label="Move left">←</button>
+                <button type="button" onClick={() => queueSnakeDir('down')} aria-label="Move down">↓</button>
+                <button type="button" onClick={() => queueSnakeDir('right')} aria-label="Move right">→</button>
               </div>
             </div>
           ) : game === 'pong' ? (
@@ -553,10 +523,6 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
                 onPointerUp={() => holdDirEnd('up')}
                 onPointerLeave={() => holdDirEnd('up')}
                 onPointerCancel={() => holdDirEnd('up')}
-                onKeyDown={(e) => {
-                  if (e.key === ' ' || e.key === 'Enter') holdDirStart('up');
-                }}
-                onKeyUp={() => holdDirEnd('up')}
               >
                 ↑ Hold Up
               </button>
@@ -566,10 +532,6 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
                 onPointerUp={() => holdDirEnd('down')}
                 onPointerLeave={() => holdDirEnd('down')}
                 onPointerCancel={() => holdDirEnd('down')}
-                onKeyDown={(e) => {
-                  if (e.key === ' ' || e.key === 'Enter') holdDirStart('down');
-                }}
-                onKeyUp={() => holdDirEnd('down')}
               >
                 ↓ Hold Down
               </button>
@@ -582,10 +544,6 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
                 onPointerUp={() => holdDirEnd('left')}
                 onPointerLeave={() => holdDirEnd('left')}
                 onPointerCancel={() => holdDirEnd('left')}
-                onKeyDown={(e) => {
-                  if (e.key === ' ' || e.key === 'Enter') holdDirStart('left');
-                }}
-                onKeyUp={() => holdDirEnd('left')}
               >
                 ← Hold Left
               </button>
@@ -595,10 +553,6 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
                 onPointerUp={() => holdDirEnd('right')}
                 onPointerLeave={() => holdDirEnd('right')}
                 onPointerCancel={() => holdDirEnd('right')}
-                onKeyDown={(e) => {
-                  if (e.key === ' ' || e.key === 'Enter') holdDirStart('right');
-                }}
-                onKeyUp={() => holdDirEnd('right')}
               >
                 → Hold Right
               </button>
@@ -606,19 +560,9 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
           )}
         </div>
 
-        {/* Always-visible game instructions */}
-        <div className="arcade-guide">
-          <p className="arcade-guide-row">
-            <strong>How to play:</strong> {meta.objective} {meta.scoring}
-          </p>
-          <p className="arcade-guide-row">
-            <strong>Controls:</strong> {meta.controls} · Space to play/pause · Esc to close
-          </p>
-        </div>
-
-        {/* Save score to browser-local leaderboard */}
+        {/* Save score form after a positive run */}
         {canSubmitScore && (
-          <div className="pong-bar">
+          <div className="pong-bar compact">
             <input
               className="pong-name"
               value={playerName}
@@ -629,69 +573,73 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
                   onSaveScore();
                 }
               }}
-              placeholder="Your name"
+              placeholder="Name for local board"
               maxLength={24}
               aria-label="Name for the local leaderboard"
             />
             <button type="button" className="btn btn-yellow" onClick={onSaveScore}>
-              {game === 'pong' && gameOver.won ? 'Save win locally' : 'Save score locally'}
+              Save locally
             </button>
           </div>
         )}
         {submitMsg && (
-          <p className={`form-status ${submitMsg.kind}`} role="status">
+          <p className={`form-status compact ${submitMsg.kind}`} role="status">
             {submitMsg.text}
           </p>
         )}
 
-        {/* Per-game browser-local leaderboard */}
-        <div className="leaderboard">
-          <div className="lb-head">
-            <div>
-              <h4>
-                {meta.label} leaderboard <span className="lb-source">(local to your browser)</span>
-              </h4>
-              <p className="lb-note">
-                Stored only in this browser&apos;s localStorage — no account or server required.
-              </p>
-            </div>
-            {(localState.entries.length > 0 || localState.highScore > 0) && !confirmClear && (
-              <button
-                type="button"
-                className="lb-clear-btn"
-                onClick={() => setConfirmClear(true)}
-              >
-                Clear local
-              </button>
-            )}
-            {confirmClear && (
-              <div className="lb-clear-row">
-                <button type="button" className="lb-clear-btn danger" onClick={onClearScores}>
-                  Confirm clear
-                </button>
-                <button type="button" className="lb-clear-btn" onClick={() => setConfirmClear(false)}>
-                  Cancel
-                </button>
+        {/* Collapsible Instructions panel */}
+        {panel === 'help' && (
+          <div className="arcade-drawer-panel">
+            <p className="arcade-guide-row">
+              <strong>Objective:</strong> {meta.objective} {meta.scoring}
+            </p>
+            <p className="arcade-guide-row">
+              <strong>Controls:</strong> {meta.controls} · Space to play/pause · Esc to close
+            </p>
+          </div>
+        )}
+
+        {/* Collapsible Browser-Local Leaderboard panel */}
+        {panel === 'scores' && (
+          <div className="arcade-drawer-panel leaderboard compact">
+            <div className="lb-head">
+              <div>
+                <h4>
+                  {meta.label} <span className="lb-source">(local to this browser)</span>
+                </h4>
+                <p className="lb-note">Saved in localStorage — no account or server required.</p>
               </div>
+              {(localState.entries.length > 0 || localState.highScore > 0) && !confirmClear && (
+                <button type="button" className="lb-clear-btn" onClick={() => setConfirmClear(true)}>
+                  Clear
+                </button>
+              )}
+              {confirmClear && (
+                <div className="lb-clear-row">
+                  <button type="button" className="lb-clear-btn danger" onClick={onClearScores}>
+                    Confirm
+                  </button>
+                  <button type="button" className="lb-clear-btn" onClick={() => setConfirmClear(false)}>
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+            {localState.entries.length === 0 ? (
+              <p className="empty">No saved {meta.label.toLowerCase()} runs yet.</p>
+            ) : (
+              <ol>
+                {localState.entries.map((s, i) => (
+                  <li key={`${s.name}-${s.score}-${s.createdAt}-${i}`}>
+                    <span>{i + 1}. {s.name}</span>
+                    <span>{s.score}</span>
+                  </li>
+                ))}
+              </ol>
             )}
           </div>
-          {localState.entries.length === 0 ? (
-            <p className="empty">
-              No saved {meta.label.toLowerCase()} runs in this browser yet — finish a run to add yours.
-            </p>
-          ) : (
-            <ol>
-              {localState.entries.map((s, i) => (
-                <li key={`${s.name}-${s.score}-${s.createdAt}-${i}`}>
-                  <span>
-                    {i + 1}. {s.name}
-                  </span>
-                  <span>{s.score}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
+        )}
       </motion.div>
     </motion.div>
   );

@@ -21,16 +21,17 @@ function Drawer({
   reduce: boolean;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
+  const didDragRef = useRef(false);
   const [localReset, setLocalReset] = useState(0);
   const epoch = `${resetSignal}-${localReset}`;
 
   return (
     <motion.div
       className={`drawer${drawer.title === 'Tools & Infrastructure' ? ' drawer-wide' : ''}`}
-      initial={reduce ? false : { opacity: 0, y: 40 }}
+      initial={reduce ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-50px' }}
-      transition={SPRINGS.paper}
+      viewport={{ once: true, margin: '-20px' }}
+      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
     >
       <div className={`drawer-head ${drawer.accent}`}>
         <span>{drawer.title}</span>
@@ -52,17 +53,27 @@ function Drawer({
               key={`${epoch}-${skill.id}`}
               type="button"
               className={`skill-toy ${drawer.accent}${isSelected ? ' selected' : ''}${skill.status === 'learning' ? ' learning' : ''}`}
-              style={{ rotate: i % 2 ? 1.2 : -1.2 }}
-              data-cursor={canDrag ? 'Drag / Tap' : undefined}
+              style={{ rotate: reduce ? 0 : i % 2 ? 0.8 : -0.8 }}
+              data-cursor={canDrag && !reduce ? 'Drag' : undefined}
               drag={canDrag && !reduce}
               dragConstraints={boxRef}
-              dragElastic={0.14}
-              dragMomentum={!reduce}
-              dragTransition={{ bounceStiffness: 260, bounceDamping: 20, power: 0.2 }}
-              whileHover={reduce ? undefined : { scale: 1.05, rotate: 0 }}
-              whileTap={{ scale: 0.95 }}
-              whileDrag={{ scale: 1.1, rotate: 2, zIndex: 6 }}
-              onClick={() => onSelect(skill)}
+              dragElastic={0.08}
+              dragMomentum={false}
+              onDragStart={() => {
+                didDragRef.current = true;
+              }}
+              onDragEnd={() => {
+                window.setTimeout(() => {
+                  didDragRef.current = false;
+                }, 40);
+              }}
+              whileHover={reduce ? undefined : { scale: 1.04, rotate: 0 }}
+              whileTap={{ scale: 0.96 }}
+              whileDrag={{ scale: 1.06, rotate: 1.5, zIndex: 6 }}
+              onClick={() => {
+                if (didDragRef.current) return;
+                onSelect(skill);
+              }}
               aria-pressed={isSelected}
               aria-label={`${skill.name}${skill.status === 'learning' ? ' (currently learning)' : ''} — inspect usage`}
             >
@@ -95,7 +106,7 @@ export default function Stack({
   const reduce = Boolean(sysReduce) || motionOff;
 
   useEffect(() => {
-    const mq = window.matchMedia('(pointer: fine)');
+    const mq = window.matchMedia('(pointer: fine) and (min-width: 1024px)');
     const sync = () => setCanDrag(mq.matches);
     sync();
     mq.addEventListener('change', sync);
@@ -114,92 +125,85 @@ export default function Stack({
   return (
     <section id="stack" className="stack section-pad" aria-label="Technical stack" style={{ paddingTop: 0 }}>
       <div className="frame">
-        <Eyebrow>Technical stack · 0{drawers.length} drawers</Eyebrow>
+        <Eyebrow>Technical stack</Eyebrow>
         <RollingHeadline lines={['Five drawers,', 'one toolkit.']} />
-        <motion.p
-          className="intro"
-          initial={reduce ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.5 }}
-        >
-          Click any technology to inspect how it is used, jump to related case studies, and see
-          whether it is active or currently learning. No fake proficiency percentages.
-          {canDrag && !reduce ? ' Drag pieces freely inside each drawer.' : ''}
-        </motion.p>
+        <p className="intro">
+          Select any technology to inspect how it is used and jump to related case studies.
+          {canDrag && !reduce ? ' Drag tiles gently inside each drawer.' : ''}
+        </p>
 
-        {/* Live inspector card for selected technology */}
-        <AnimatePresence mode="wait">
-          {selected && (
-            <motion.aside
-              key={selected.id}
-              className="skill-inspector"
-              aria-live="polite"
-              aria-label={`Details for ${selected.name}`}
-              initial={reduce ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-              transition={SPRINGS.crisp}
-            >
-              <div className="inspector-head">
-                <div>
-                  <span className="eyebrow" style={{ marginBottom: 6 }}>
-                    {selected.category}
+        <div className="stack-layout">
+          <div className="drawer-grid">
+            {drawers.map((d) => (
+              <Drawer
+                key={d.title}
+                drawer={d}
+                resetSignal={resetAll}
+                selectedId={selected?.id ?? null}
+                onSelect={setSelected}
+                canDrag={canDrag}
+                reduce={reduce}
+              />
+            ))}
+          </div>
+
+          {/* Sticky inspector right alongside drawers on desktop so selection & details stay paired */}
+          <AnimatePresence mode="wait">
+            {selected && (
+              <motion.aside
+                key={selected.id}
+                className="skill-inspector sticky-inspector"
+                aria-live="polite"
+                aria-label={`Details for ${selected.name}`}
+                initial={reduce ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={SPRINGS.crisp}
+              >
+                <div className="inspector-head">
+                  <div>
+                    <span className="inspector-cat">{selected.category}</span>
+                    <h3>{selected.name}</h3>
+                  </div>
+                  <span className={`inspector-status ${selected.status}`}>
+                    {selected.status === 'learning' ? 'Learning' : 'In projects'}
                   </span>
-                  <h3>{selected.name}</h3>
                 </div>
-                <span className={`inspector-status ${selected.status}`}>
-                  {selected.status === 'learning' ? 'Currently learning' : 'Used in projects'}
-                </span>
-              </div>
-              <div className="inspector-grid">
-                <div>
-                  <h4>Practical usage</h4>
-                  <p>{selected.usage}</p>
+                <div className="inspector-stack">
+                  <div>
+                    <h4>Practical usage</h4>
+                    <p>{selected.usage}</p>
+                  </div>
+                  <div>
+                    <h4>Experience</h4>
+                    <p>{selected.experience}</p>
+                  </div>
+                  <div>
+                    <h4>Associated work</h4>
+                    <ul className="work-tech">
+                      {selected.projects.map((pName) => {
+                        const match = findProjectByName(pName);
+                        if (match) {
+                          return (
+                            <li key={pName} className="linked-proj">
+                              <button
+                                type="button"
+                                className="proj-link-chip"
+                                onClick={() => onOpenProject(match.id)}
+                              >
+                                {pName} ↗
+                              </button>
+                            </li>
+                          );
+                        }
+                        return <li key={pName}>{pName}</li>;
+                      })}
+                    </ul>
+                  </div>
                 </div>
-                <div>
-                  <h4>Experience</h4>
-                  <p>{selected.experience}</p>
-                </div>
-                <div>
-                  <h4>Associated work</h4>
-                  <ul className="work-tech">
-                    {selected.projects.map((pName) => {
-                      const match = findProjectByName(pName);
-                      if (match) {
-                        return (
-                          <li key={pName} className="linked-proj">
-                            <button
-                              type="button"
-                              className="proj-link-chip"
-                              onClick={() => onOpenProject(match.id)}
-                            >
-                              {pName} ↗
-                            </button>
-                          </li>
-                        );
-                      }
-                      return <li key={pName}>{pName}</li>;
-                    })}
-                  </ul>
-                </div>
-              </div>
-            </motion.aside>
-          )}
-        </AnimatePresence>
-
-        <div className="drawer-grid">
-          {drawers.map((d) => (
-            <Drawer
-              key={d.title}
-              drawer={d}
-              resetSignal={resetAll}
-              selectedId={selected?.id ?? null}
-              onSelect={setSelected}
-              canDrag={canDrag}
-              reduce={reduce}
-            />
-          ))}
+              </motion.aside>
+            )}
+          </AnimatePresence>
         </div>
 
         <button
@@ -210,7 +214,7 @@ export default function Stack({
             confettiBurst(e.clientX, e.clientY);
           }}
         >
-          Tidy every drawer ↺
+          Reset all drawers ↺
         </button>
       </div>
     </section>

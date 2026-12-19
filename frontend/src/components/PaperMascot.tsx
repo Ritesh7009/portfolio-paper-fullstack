@@ -11,12 +11,14 @@ const MASCOT_HIDE_KEY = 'paper-mascot-hidden-v1';
  */
 export default function PaperMascot({
   motionOff,
+  suppressed = false,
   onOpenArcade,
   onOpenTerminal,
   onToggleGravity,
   gravityOn,
 }: {
   motionOff: boolean;
+  suppressed?: boolean;
   onOpenArcade: () => void;
   onOpenTerminal: () => void;
   onToggleGravity: () => void;
@@ -37,8 +39,8 @@ export default function PaperMascot({
   const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (hidden || reduce) return;
-    const mq = window.matchMedia('(pointer: fine)');
+    if (hidden || suppressed || reduce) return;
+    const mq = window.matchMedia('(pointer: fine) and (min-width: 1024px)');
     if (!mq.matches) return;
 
     const onMove = (e: PointerEvent) => {
@@ -53,21 +55,18 @@ export default function PaperMascot({
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => window.removeEventListener('pointermove', onMove);
-  }, [hidden, reduce]);
+  }, [hidden, suppressed, reduce]);
 
   useEffect(() => {
-    if (hidden || reduce) return;
+    if (hidden || suppressed || reduce) return;
     const id = window.setInterval(() => {
-      setMood((m) => {
-        if (m === 'happy') return m;
-        return 'blink';
-      });
+      setMood((m) => (m === 'happy' ? m : 'blink'));
       window.setTimeout(() => {
         setMood((m) => (m === 'blink' ? 'idle' : m));
       }, 150);
     }, 4200);
     return () => window.clearInterval(id);
-  }, [hidden, reduce]);
+  }, [hidden, suppressed, reduce]);
 
   const dismiss = () => {
     setHidden(true);
@@ -79,7 +78,7 @@ export default function PaperMascot({
     }
   };
 
-  if (hidden) {
+  if (hidden || suppressed) {
     return null;
   }
 

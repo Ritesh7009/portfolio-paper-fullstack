@@ -71,6 +71,12 @@ export default function CaseStudyPage({
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    const raf = requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+    });
     setZoomed(false);
 
     const prevTitle = document.title;
@@ -85,6 +91,7 @@ export default function CaseStudyPage({
     if (canonicalEl) canonicalEl.setAttribute('href', `${SITE_ORIGIN}/projects/${project.id}/`);
 
     return () => {
+      cancelAnimationFrame(raf);
       document.title = prevTitle;
       if (descEl) descEl.setAttribute('content', prevDesc);
       if (canonicalEl) canonicalEl.setAttribute('href', prevCanonical);

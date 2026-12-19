@@ -6,6 +6,10 @@ import { SPRINGS } from '../lib/motion';
 import CaseSheet, { ProjectVisual } from './CaseSheet';
 import { Eyebrow, JaggedEdge, RollingHeadline } from './ui';
 
+function cleanKind(kind: string): string {
+  return kind.replace(/\s*·\s*(Live|In progress|Completed|Concept|Prototype)$/i, '').trim();
+}
+
 function WorkCard({
   project,
   index,
@@ -23,116 +27,96 @@ function WorkCard({
 }) {
   const sysReduce = useReducedMotion();
   const reduce = Boolean(sysReduce) || motionOff;
-  const rx = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
-  const ry = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
 
   return (
     <motion.article
-      className="work-card"
-      style={{ rotateX: rx, rotateY: ry, transformPerspective: 1100 }}
-      initial={reduce ? false : { opacity: 0, y: 50, rotate: index % 2 ? 0.9 : -0.9 }}
-      whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ ...SPRINGS.paper, delay: Math.min(index * 0.06, 0.28) }}
-      onMouseMove={(e) => {
-        if (reduce || !window.matchMedia('(pointer: fine)').matches) return;
-        const r = e.currentTarget.getBoundingClientRect();
-        ry.set(((e.clientX - r.left) / r.width - 0.5) * 4);
-        rx.set(-((e.clientY - r.top) / r.height - 0.5) * 4);
-      }}
-      onMouseLeave={() => {
-        rx.set(0);
-        ry.set(0);
-        onHover(null);
-      }}
+      className="work-card compact"
+      initial={reduce ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-20px' }}
+      transition={{ duration: 0.3, delay: Math.min(index * 0.04, 0.16), ease: [0.16, 1, 0.3, 1] }}
+      onMouseLeave={() => onHover(null)}
       onMouseEnter={() => {
-        if (window.matchMedia('(pointer: fine)').matches) onHover(project);
+        if (window.matchMedia('(pointer: fine) and (min-width: 1024px)').matches) {
+          onHover(project);
+        }
       }}
     >
-      <div className="work-card-top">
-        <span className="work-num">{project.num}</span>
-        <span className="work-status">{project.status}</span>
-      </div>
+      <a
+        href={`/projects/${project.id}/`}
+        className="work-thumb"
+        data-cursor="Open Case"
+        onClick={(e) => {
+          e.preventDefault();
+          onOpenPage(project.id);
+        }}
+        aria-label={`Open ${project.title} case study`}
+      >
+        <ProjectVisual project={project} compact />
+      </a>
 
-      <div className="work-card-body">
-        <div className="work-card-copy">
-          <div className="work-heading-row">
-            <h3>
-              <a
-                href={`/projects/${project.id}/`}
-                className="work-title-link"
-                data-cursor="Open Case"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onOpenPage(project.id);
-                }}
-              >
-                {project.title}
-              </a>
-            </h3>
-            <span className="work-kind">{project.kind}</span>
-          </div>
-
-          <p className="work-problem">{project.problem}</p>
-          <p className="work-contrib">
-            <strong>Built:</strong> {project.contribution}
-          </p>
-
-          <ul className="work-tech" aria-label={`${project.title} technologies`}>
-            {project.tech.slice(0, 6).map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-            {project.tech.length > 6 && <li className="more">+{project.tech.length - 6}</li>}
-          </ul>
-
-          <div className="work-links">
-            <a
-              href={`/projects/${project.id}/`}
-              className="work-action primary"
-              data-cursor="Open Case"
-              onClick={(e) => {
-                e.preventDefault();
-                confettiBurst(e.clientX, e.clientY);
-                onOpenPage(project.id);
-              }}
-            >
-              Case study →
-            </a>
-            <button
-              type="button"
-              className="work-action"
-              data-cursor="Inspect"
-              onClick={() => onOpenSheet(project)}
-              aria-haspopup="dialog"
-            >
-              Quick preview
-            </button>
-            {project.live && (
-              <a href={project.live} className="work-action" target="_blank" rel="noreferrer">
-                Live demo ↗
-              </a>
-            )}
-            {project.github && (
-              <a href={project.github} className="work-action" target="_blank" rel="noreferrer">
-                GitHub ↗
-              </a>
-            )}
-          </div>
+      <div className="work-card-copy">
+        <div className="work-meta-line">
+          <span className="work-kicker">{cleanKind(project.kind)}</span>
+          <span className="work-meta-sep" aria-hidden="true">·</span>
+          <span className="work-status-text">{project.status}</span>
         </div>
 
-        {/* Always visible on mobile/tablet so zero information relies on hover */}
-        <a
-          href={`/projects/${project.id}/`}
-          className="work-thumb"
-          data-cursor="Open Case"
-          onClick={(e) => {
-            e.preventDefault();
-            onOpenPage(project.id);
-          }}
-          aria-label={`Inspect ${project.title} case study`}
-        >
-          <ProjectVisual project={project} compact />
-        </a>
+        <h3>
+          <a
+            href={`/projects/${project.id}/`}
+            className="work-title-link"
+            data-cursor="Open Case"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenPage(project.id);
+            }}
+          >
+            {project.title}
+          </a>
+        </h3>
+
+        <p className="work-desc">{project.desc}</p>
+
+        <ul className="work-tech-inline" aria-label={`${project.title} key technologies`}>
+          {project.tech.slice(0, 4).map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+
+        <div className="work-links">
+          <a
+            href={`/projects/${project.id}/`}
+            className="work-action primary"
+            data-cursor="Open Case"
+            onClick={(e) => {
+              e.preventDefault();
+              confettiBurst(e.clientX, e.clientY);
+              onOpenPage(project.id);
+            }}
+          >
+            Case study →
+          </a>
+          <button
+            type="button"
+            className="work-action"
+            data-cursor="Inspect"
+            onClick={() => onOpenSheet(project)}
+            aria-haspopup="dialog"
+          >
+            Preview
+          </button>
+          {project.live && (
+            <a href={project.live} className="work-action" target="_blank" rel="noreferrer">
+              Live ↗
+            </a>
+          )}
+          {project.github && (
+            <a href={project.github} className="work-action" target="_blank" rel="noreferrer">
+              GitHub ↗
+            </a>
+          )}
+        </div>
       </div>
     </motion.article>
   );
@@ -152,8 +136,8 @@ export default function Work({
   const [isFinePointer, setIsFinePointer] = useState(false);
   const sysReduce = useReducedMotion();
   const reduce = Boolean(sysReduce) || motionOff;
-  const mx = useSpring(useMotionValue(0), { stiffness: 260, damping: 26, mass: 0.6 });
-  const my = useSpring(useMotionValue(0), { stiffness: 260, damping: 26, mass: 0.6 });
+  const mx = useSpring(useMotionValue(0), { stiffness: 300, damping: 30, mass: 0.55 });
+  const my = useSpring(useMotionValue(0), { stiffness: 300, damping: 30, mass: 0.55 });
 
   useEffect(() => {
     const mq = window.matchMedia('(pointer: fine) and (min-width: 1024px)');
@@ -170,27 +154,21 @@ export default function Work({
       aria-label="Selected work"
       onMouseMove={(e) => {
         if (!isFinePointer || reduce) return;
-        const previewW = 280;
-        const previewH = 190;
-        const clampedX = Math.max(20, Math.min(window.innerWidth - previewW - 24, e.clientX + 24));
-        const clampedY = Math.max(20, Math.min(window.innerHeight - previewH - 24, e.clientY - 90));
+        const previewW = 256;
+        const previewH = 160;
+        const clampedX = Math.max(20, Math.min(window.innerWidth - previewW - 24, e.clientX + 26));
+        const clampedY = Math.max(20, Math.min(window.innerHeight - previewH - 24, e.clientY + 22));
         mx.set(clampedX);
         my.set(clampedY);
       }}
     >
       <div className="frame">
-        <Eyebrow>Selected work · 0{projects.length}</Eyebrow>
+        <Eyebrow>Selected work</Eyebrow>
         <RollingHeadline lines={['Built in public,', 'tested in reality.']} />
-        <motion.p
-          className="intro"
-          initial={reduce ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.5 }}
-        >
-          Agricultural intelligence, real-time procurement queues, civic data systems, developer
-          tooling, and commerce — documented with real architecture and honest status.
-        </motion.p>
+        <p className="intro">
+          Six production-minded systems covering agricultural intelligence, real-time queues, civic
+          data, developer tooling, and commerce.
+        </p>
 
         <div className="work-list">
           {projects.map((p, i) => (
@@ -207,16 +185,16 @@ export default function Work({
         </div>
       </div>
 
-      {/* Viewport-clamped floating real screenshot preview on desktop fine pointers only */}
+      {/* Subtle, viewport-clamped floating preview on desktop fine pointers only */}
       <AnimatePresence>
         {isFinePointer && !reduce && hovered && !sheetProject && (
           <motion.div
             key={hovered.id}
             className="cursor-preview"
             style={{ left: mx, top: my }}
-            initial={{ opacity: 0, scale: 0.86, rotate: 2.5, clipPath: 'inset(12% 0% 12% 0%)' }}
-            animate={{ opacity: 1, scale: 1, rotate: -1.6, clipPath: 'inset(0% 0% 0% 0%)' }}
-            exit={{ opacity: 0, scale: 0.9, rotate: 1.5, clipPath: 'inset(8% 0% 8% 0%)' }}
+            initial={{ opacity: 0, scale: 0.92, rotate: -0.6 }}
+            animate={{ opacity: 1, scale: 1, rotate: -0.6 }}
+            exit={{ opacity: 0, scale: 0.94 }}
             transition={SPRINGS.crisp}
             aria-hidden="true"
           >
@@ -236,7 +214,7 @@ export default function Work({
       </AnimatePresence>
 
       <div
-        style={{ marginTop: 'clamp(56px, 8vw, 110px)', marginBottom: 'calc(-1 * clamp(72px, 10vw, 140px))' }}
+        style={{ marginTop: 'clamp(48px, 7vw, 88px)', marginBottom: 'calc(-1 * clamp(64px, 9vw, 112px))' }}
         aria-hidden="true"
       >
         <JaggedEdge fill="#f4efe4" />

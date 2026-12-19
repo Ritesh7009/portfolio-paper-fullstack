@@ -1,6 +1,6 @@
 import { AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion';
 import Lenis from 'lenis';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import About from './components/About';
 import Achievements from './components/Achievements';
 import CaseStudyPage from './components/CaseStudyPage';
@@ -53,6 +53,8 @@ export default function App() {
   const [activeSlug, setActiveSlug] = useState<string | null>(() =>
     parseProjectSlug(window.location.pathname),
   );
+  const savedHomeScrollRef = useRef<number>(0);
+  const anyModalOpen = arcadeOpen || paletteOpen || resumeOpen || terminalOpen;
 
   const toggleMotion = useCallback(() => {
     setMotionOff((prev) => {
@@ -83,22 +85,35 @@ export default function App() {
   }, []);
 
   const openProject = useCallback((id: string) => {
+    if (!activeSlug) {
+      savedHomeScrollRef.current = window.scrollY;
+    }
     const nextPath = `/projects/${id}/`;
     if (window.location.pathname !== nextPath) {
       history.pushState({ projectId: id }, '', nextPath);
     }
     setActiveSlug(id);
-  }, []);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+  }, [activeSlug]);
 
   const closeProject = useCallback(() => {
     if (window.location.pathname !== '/') {
       history.pushState({}, '', '/#work');
     }
+    const restoreY = savedHomeScrollRef.current;
     setActiveSlug(null);
-    window.setTimeout(() => {
-      document.getElementById('work')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-    }, 60);
-  }, [reduce]);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        if (restoreY > 0) {
+          window.scrollTo({ top: restoreY, behavior: 'auto' });
+          document.documentElement.scrollTop = restoreY;
+        } else {
+          document.getElementById('work')?.scrollIntoView({ behavior: 'auto' });
+        }
+      });
+    });
+  }, []);
 
   const navigateSection = useCallback(
     (id: string) => {
@@ -211,7 +226,7 @@ export default function App() {
             onOpenPalette={() => setPaletteOpen(true)}
           />
           <CustomCursor motionOff={motionOff} />
-          {!motionOff && <CursorTrail />}
+          {!motionOff && !anyModalOpen && <CursorTrail />}
           <ConfettiCanvas />
           <main>
             <Hero
@@ -240,6 +255,7 @@ export default function App() {
           />
           <PaperMascot
             motionOff={motionOff}
+            suppressed={anyModalOpen}
             onOpenArcade={() => setArcadeOpen(true)}
             onOpenTerminal={() => setTerminalOpen(true)}
             onToggleGravity={toggleGravity}

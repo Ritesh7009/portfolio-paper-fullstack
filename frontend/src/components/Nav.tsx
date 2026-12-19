@@ -1,5 +1,5 @@
 import { motion, useScroll, useSpring } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SPRINGS } from '../lib/motion';
 
 const LINKS = [
@@ -13,9 +13,16 @@ const LINKS = [
 export function scrollToId(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
+  const nav = document.querySelector<HTMLElement>('.pill-nav');
+  const offset = nav && window.getComputedStyle(nav).display !== 'none'
+    ? nav.getBoundingClientRect().height + 24
+    : 16;
   const lenis = (window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o?: object) => void } }).__lenis;
-  if (lenis) lenis.scrollTo(el, { offset: id === 'home' ? 0 : -12 });
-  else el.scrollIntoView({ behavior: 'smooth' });
+  if (lenis) lenis.scrollTo(el, { offset: id === 'home' ? 0 : -offset });
+  else {
+    const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - (id === 'home' ? 0 : offset));
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  }
   if (window.location.pathname === '/') {
     history.replaceState(null, '', `#${id}`);
   }
@@ -29,17 +36,28 @@ export default function Nav({
   onOpenPalette: () => void;
 }) {
   const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.4 });
-  const [compact, setCompact] = useState(false);
+  const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 30, mass: 0.35 });
   const [active, setActive] = useState('');
+  const [compact, setCompact] = useState(false);
+  const lastYRef = useRef(0);
 
+  // Predictable hysteresis scroll collapse (only reacts to deliberate scrolls > 40px)
   useEffect(() => {
-    let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      setCompact(y > 360 && y > lastY + 6);
-      if (y < lastY - 6 || y < 360) setCompact(false);
-      lastY = y;
+      const delta = y - lastYRef.current;
+      if (y < 240) {
+        setCompact(false);
+        lastYRef.current = y;
+        return;
+      }
+      if (delta > 48) {
+        setCompact(true);
+        lastYRef.current = y;
+      } else if (delta < -48) {
+        setCompact(false);
+        lastYRef.current = y;
+      }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -51,9 +69,13 @@ export default function Nav({
     );
     const obs = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        const top = visible[0];
+        if (top) setActive(top.target.id);
       },
-      { rootMargin: '-38% 0px -55% 0px' },
+      { rootMargin: '-28% 0px -55% 0px', threshold: [0.05, 0.25, 0.5] },
     );
     sections.forEach((s) => obs.observe(s));
     return () => obs.disconnect();
@@ -102,7 +124,7 @@ export default function Nav({
           })}
           <button
             type="button"
-            className="nav-link nav-cmd-btn"
+            className="nav-cmd-btn"
             onClick={onOpenPalette}
             aria-label="Open command palette (Ctrl+K)"
             title="Command palette (Ctrl+K / ⌘K)"
@@ -111,7 +133,7 @@ export default function Nav({
           </button>
           <button
             type="button"
-            className="nav-link nav-arcade-btn"
+            className="nav-arcade-btn"
             onClick={onPlayArcade}
             aria-haspopup="dialog"
           >
