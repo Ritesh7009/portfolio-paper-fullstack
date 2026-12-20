@@ -55,13 +55,11 @@ export default function About({
               viewport={{ once: true, margin: '-80px' }}
               transition={{ type: 'spring', stiffness: 115, damping: 20 }}
             >
-              Third-year B.Tech CSE (IoT) student at SATI Vidisha focused on{' '}
+              {'Third-year B.Tech CSE (IoT) student at SATI Vidisha focused on '}
               <span ref={hlRef} className={`highlight${drawn ? ' drawn' : ''}`}>
                 backend engineering and reliable APIs.
-              </span>{' '}
-              I build systems with Java 21, Spring Boot, PostgreSQL, and Redis — alongside React
-              and TypeScript frontends — and completed a two-month full-stack internship at 3skill.
-              I am currently learning Python and FastAPI to broaden my backend toolkit.
+              </span>
+              {' I build systems with Java 21, Spring Boot, PostgreSQL, and Redis — alongside React and TypeScript frontends — and completed a full-stack internship at 3skill. I am currently learning Python and FastAPI to broaden my backend toolkit.'}
             </motion.p>
 
             {/* Editorial Experience ledger */}
@@ -79,9 +77,7 @@ export default function About({
                   transition={{ type: 'spring', stiffness: 130, damping: 20 }}
                 >
                   <div className="exp-head">
-                    <span>
-                      {exp.type} · {exp.company}
-                    </span>
+                    <span>{`${exp.type} · ${exp.company}`}</span>
                     <span>{exp.period}</span>
                   </div>
                   <div className="exp-body">
@@ -165,7 +161,8 @@ export default function About({
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.5 }}
         >
-          <strong>COURSEWORK</strong> / {PROFILE.coursework.join(' · ')}
+          <strong>COURSEWORK</strong>
+          {` / ${PROFILE.coursework.join(' · ')}`}
         </motion.p>
       </div>
     </section>

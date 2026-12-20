@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ritesh.dev/sitemap.xml
+Sitemap: https://ritesh.ai.studio/sitemap.xml

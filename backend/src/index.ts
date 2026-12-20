@@ -11,6 +11,7 @@ import {
   EXPERIENCE,
   GAME_MAX_SCORE,
   PROJECTS,
+  SITE_ORIGIN,
   SKILL_DRAWERS,
   isArcadeGame,
 } from './data.js';
@@ -19,6 +20,9 @@ import { store, type ContactRow } from './db.js';
 const PORT = Number(process.env.PORT ?? 3000);
 const NODE_ENV = process.env.NODE_ENV ?? 'development';
 const CONTACT_WEBHOOK_URL = process.env.CONTACT_WEBHOOK_URL?.trim() ?? '';
+const RESEND_API_KEY = process.env.RESEND_API_KEY?.trim() ?? '';
+const CONTACT_TO_EMAIL = process.env.CONTACT_TO_EMAIL?.trim() ?? '';
+const CONTACT_FROM_EMAIL = process.env.CONTACT_FROM_EMAIL?.trim() || 'Portfolio Contact <onboarding@resend.dev>';
 
 const app = express();
 app.disable('x-powered-by');
@@ -127,11 +131,28 @@ function createRateLimiter(max: number, windowMs: number) {
   };
 }
 
+function isBlockedWebhookHost(hostname: string): boolean {
+  const h = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (h === 'localhost' || h === '::1' || h === '0.0.0.0' || h.endsWith('.local')) return true;
+  const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+  if (ipv4) {
+    const a = Number(ipv4[1]);
+    const b = Number(ipv4[2]);
+    if (a === 10 || a === 127 || a === 0) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+  }
+  if (h.startsWith('fc') || h.startsWith('fd') || h.startsWith('fe80:')) return true;
+  return false;
+}
+
 function notifyWebhook(urlStr: string, row: ContactRow): void {
   try {
     const parsed = new URL(urlStr);
     if (!/^https?:$/.test(parsed.protocol) || parsed.username || parsed.password) return;
     if (NODE_ENV === 'production' && parsed.protocol !== 'https:') return;
+    if (isBlockedWebhookHost(parsed.hostname)) return;
   } catch {
     return;
   }
@@ -159,6 +180,41 @@ function notifyWebhook(urlStr: string, row: ContactRow): void {
     })
     .catch(() => {
       console.error(`[webhook] delivery failed for contact #${row.id}`);
+    });
+}
+
+function notifyEmail(row: ContactRow): void {
+  if (!RESEND_API_KEY || !CONTACT_TO_EMAIL) return;
+  const bodyText = [
+    `New portfolio contact message (#${row.id})`,
+    `From: ${row.name} <${row.email}>`,
+    `Received: ${row.created_at}`,
+    '',
+    row.message,
+  ].join('\n');
+
+  void fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    redirect: 'error',
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: CONTACT_FROM_EMAIL,
+      to: [CONTACT_TO_EMAIL],
+      reply_to: row.email,
+      subject: `Portfolio contact from ${row.name}`,
+      text: bodyText,
+    }),
+    signal: AbortSignal.timeout(5000),
+  })
+    .then((res) => {
+      void res.body?.cancel().catch(() => {});
+      if (!res.ok) console.error(`[email] Resend returned HTTP ${res.status} for contact #${row.id}`);
+    })
+    .catch(() => {
+      console.error(`[email] delivery failed for contact #${row.id}`);
     });
 }
 
@@ -246,6 +302,7 @@ app.post('/api/contact', contactLimiter, (req: Request, res: Response) => {
   recentContacts.record(dedupeKey);
   res.status(201).json({ ok: true, id: row.id });
   if (CONTACT_WEBHOOK_URL) notifyWebhook(CONTACT_WEBHOOK_URL, row);
+  if (RESEND_API_KEY && CONTACT_TO_EMAIL) notifyEmail(row);
 });
 
 function handleGetScores(req: Request, res: Response, forcedGame?: string): void {
@@ -325,6 +382,22 @@ app.use('/api', (_req, res) => {
 });
 
 /* --------------------- Serve built frontend (production) ------------------ */
+
+app.get('/robots.txt', (_req, res) => {
+  res
+    .type('text/plain')
+    .send(`User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`);
+});
+
+app.get('/sitemap.xml', (_req, res) => {
+  const escXml = (s: string) =>
+    s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  const urls = [`${SITE_ORIGIN}/`, ...PROJECTS.map((p) => `${SITE_ORIGIN}/projects/${p.id}/`)];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .map((u) => `  <url><loc>${escXml(u)}</loc></url>`)
+    .join('\n')}\n</urlset>\n`;
+  res.type('application/xml').send(xml);
+});
 
 const here = dirname(fileURLToPath(import.meta.url));
 const distCandidates = [

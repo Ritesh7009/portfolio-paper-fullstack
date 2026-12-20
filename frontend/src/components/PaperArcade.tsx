@@ -17,6 +17,7 @@ import {
   type GameLocalState,
 } from '../games/localScores';
 import { confettiBurst } from '../lib/api';
+import { useModalScrollLock } from '../lib/useModalScrollLock';
 import { useGameAudio } from './useGameAudio';
 
 const KEY_TO_DIR: Record<string, Dir> = {
@@ -162,9 +163,11 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
     };
   }, [beep, reduce, suspendAudio]);
 
+  useModalScrollLock(true);
+
   useEffect(() => {
     const prevFocused = document.activeElement as HTMLElement | null;
-    closeBtnRef.current?.focus();
+    closeBtnRef.current?.focus({ preventScroll: true });
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -216,13 +219,11 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
 
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
-    document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('keyup', onKeyUp);
-      document.body.style.overflow = '';
       suspendAudio();
-      prevFocused?.focus?.();
+      prevFocused?.focus?.({ preventScroll: true });
     };
   }, [onClose, startGame, suspendAudio, togglePause]);
 
@@ -357,6 +358,7 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
   return (
     <motion.div
       className="pong-backdrop arcade-backdrop"
+      data-lenis-prevent
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -365,6 +367,7 @@ export default function PaperArcade({ onClose }: { onClose: () => void }) {
       <motion.div
         ref={modalRef}
         className="pong-modal arcade-modal-compact"
+        data-lenis-prevent
         role="dialog"
         aria-modal="true"
         aria-label="Paper Arcade"

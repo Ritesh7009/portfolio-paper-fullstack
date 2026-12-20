@@ -1,6 +1,5 @@
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { SPRINGS } from '../lib/motion';
 
 const LINKS = [
   { id: 'work', label: 'Work' },
@@ -10,21 +9,54 @@ const LINKS = [
   { id: 'contact', label: 'Contact', cta: true },
 ] as const;
 
-export function scrollToId(id: string) {
+export const SECTION_IDS = new Set(['home', ...LINKS.map((l) => l.id)]);
+
+function getNavOffset(): number {
+  const nav = document.querySelector<HTMLElement>('.pill-nav');
+  if (nav && window.getComputedStyle(nav).display !== 'none') {
+    return Math.ceil(nav.getBoundingClientRect().height + 24);
+  }
+  return 16;
+}
+
+export function scrollToId(id: string, opts?: { immediate?: boolean; updateHash?: boolean }) {
   const el = document.getElementById(id);
   if (!el) return;
-  const nav = document.querySelector<HTMLElement>('.pill-nav');
-  const offset = nav && window.getComputedStyle(nav).display !== 'none'
-    ? nav.getBoundingClientRect().height + 24
-    : 16;
-  const lenis = (window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o?: object) => void } }).__lenis;
-  if (lenis) lenis.scrollTo(el, { offset: id === 'home' ? 0 : -offset });
-  else {
-    const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - (id === 'home' ? 0 : offset));
-    window.scrollTo({ top: y, behavior: 'smooth' });
+  const offset = id === 'home' ? 0 : getNavOffset();
+  const immediate = Boolean(opts?.immediate);
+  const updateHash = opts?.updateHash !== false;
+  const targetY =
+    id === 'home' ? 0 : Math.max(0, el.getBoundingClientRect().top + window.scrollY - offset);
+
+  const lenis = (
+    window as unknown as {
+      __lenis?: {
+        scrollTo: (
+          t: number | HTMLElement,
+          o?: { offset?: number; immediate?: boolean; force?: boolean },
+        ) => void;
+      };
+    }
+  ).__lenis;
+
+  if (lenis) {
+    if (immediate) {
+      lenis.scrollTo(targetY, { immediate: true, force: true });
+      window.scrollTo({ top: targetY, behavior: 'auto' });
+      document.documentElement.scrollTop = targetY;
+    } else {
+      lenis.scrollTo(el, { offset: -offset });
+    }
+  } else {
+    window.scrollTo({ top: targetY, behavior: immediate ? 'auto' : 'smooth' });
+    if (immediate) document.documentElement.scrollTop = targetY;
   }
-  if (window.location.pathname === '/') {
-    history.replaceState(null, '', `#${id}`);
+
+  if (updateHash && window.location.pathname === '/') {
+    const nextHash = id === 'home' ? '' : `#${id}`;
+    if (window.location.hash !== nextHash) {
+      history.replaceState(null, '', nextHash || '/');
+    }
   }
 }
 
@@ -37,17 +69,21 @@ export default function Nav({
 }) {
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 30, mass: 0.35 });
-  const [active, setActive] = useState('');
+  const [active, setActive] = useState(() => {
+    const h = window.location.hash.replace(/^#/, '');
+    return h && h !== 'home' && SECTION_IDS.has(h) ? h : '';
+  });
   const [compact, setCompact] = useState(false);
   const lastYRef = useRef(0);
 
-  // Predictable hysteresis scroll collapse (only reacts to deliberate scrolls > 40px)
+  // Predictable hysteresis scroll collapse (only reacts to deliberate scrolls > 48px)
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
       const delta = y - lastYRef.current;
       if (y < 240) {
         setCompact(false);
+        setActive((prev) => (y < 120 ? '' : prev));
         lastYRef.current = y;
         return;
       }
@@ -63,26 +99,56 @@ export default function Nav({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Deterministic active-section tracking based on viewport anchor line
   useEffect(() => {
-    const sections = LINKS.map((l) => document.getElementById(l.id)).filter(
-      (el): el is HTMLElement => el !== null,
-    );
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        const top = visible[0];
-        if (top) setActive(top.target.id);
-      },
-      { rootMargin: '-28% 0px -55% 0px', threshold: [0.05, 0.25, 0.5] },
-    );
-    sections.forEach((s) => obs.observe(s));
-    return () => obs.disconnect();
+    const computeActive = () => {
+      const y = window.scrollY;
+      if (y < 140) {
+        setActive('');
+        return;
+      }
+      const nearBottom =
+        window.innerHeight + y >= document.documentElement.scrollHeight - 40;
+      if (nearBottom) {
+        setActive('contact');
+        return;
+      }
+      const anchorLine = Math.max(120, Math.min(window.innerHeight * 0.32, 260));
+      let current = '';
+      for (const l of LINKS) {
+        const el = document.getElementById(l.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= anchorLine) {
+          current = l.id;
+        }
+      }
+      setActive(current);
+    };
+
+    computeActive();
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        computeActive();
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('hashchange', computeActive);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('hashchange', computeActive);
+    };
   }, []);
 
   const go = (e: React.MouseEvent, id: string) => {
     e.preventDefault();
+    setActive(id === 'home' ? '' : id);
     scrollToId(id);
   };
 
@@ -110,15 +176,7 @@ export default function Nav({
                 className={`nav-link${isCta ? ' nav-cta' : ''}${isActive ? ' active' : ''}`}
                 aria-current={isActive ? 'true' : undefined}
               >
-                {isActive && !isCta && (
-                  <motion.span
-                    layoutId="nav-active-pill"
-                    className="nav-active-bg"
-                    transition={SPRINGS.crisp}
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="nav-link-text">{l.label === 'Wins' ? 'Achievements' : l.label}</span>
+                {l.label === 'Wins' ? 'Achievements' : l.label}
               </a>
             );
           })}

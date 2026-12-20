@@ -23,7 +23,36 @@ function Drawer({
   const boxRef = useRef<HTMLDivElement>(null);
   const didDragRef = useRef(false);
   const [localReset, setLocalReset] = useState(0);
+  const lastSizeRef = useRef<{ w: number; h: number } | null>(null);
   const epoch = `${resetSignal}-${localReset}`;
+
+  // Reset chip positions whenever the drawer container resizes so no chip can strand outside bounds.
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (!rect) return;
+      const prev = lastSizeRef.current;
+      if (prev && (Math.abs(prev.w - rect.width) > 4 || Math.abs(prev.h - rect.height) > 4)) {
+        setLocalReset((n) => n + 1);
+      }
+      lastSizeRef.current = { w: rect.width, h: rect.height };
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const checkBoundsOnRelease = (target: EventTarget | null) => {
+    const box = boxRef.current;
+    const chip = target as HTMLElement | null;
+    if (!box || !chip || !chip.getBoundingClientRect) return;
+    const b = box.getBoundingClientRect();
+    const c = chip.getBoundingClientRect();
+    if (c.left < b.left - 1 || c.right > b.right + 1 || c.top < b.top - 1 || c.bottom > b.bottom + 1) {
+      setLocalReset((n) => n + 1);
+    }
+  };
 
   return (
     <motion.div
@@ -46,30 +75,30 @@ function Drawer({
       </div>
       <p className="drawer-summary">{drawer.summary}</p>
       <div className="toybox" ref={boxRef}>
-        {drawer.skills.map((skill, i) => {
+        {drawer.skills.map((skill) => {
           const isSelected = selectedId === skill.id;
           return (
             <motion.button
               key={`${epoch}-${skill.id}`}
               type="button"
               className={`skill-toy ${drawer.accent}${isSelected ? ' selected' : ''}${skill.status === 'learning' ? ' learning' : ''}`}
-              style={{ rotate: reduce ? 0 : i % 2 ? 0.8 : -0.8 }}
               data-cursor={canDrag && !reduce ? 'Drag' : undefined}
               drag={canDrag && !reduce}
               dragConstraints={boxRef}
-              dragElastic={0.08}
+              dragElastic={0}
               dragMomentum={false}
               onDragStart={() => {
                 didDragRef.current = true;
               }}
-              onDragEnd={() => {
+              onDragEnd={(event) => {
+                checkBoundsOnRelease(event.currentTarget);
                 window.setTimeout(() => {
                   didDragRef.current = false;
                 }, 40);
               }}
-              whileHover={reduce ? undefined : { scale: 1.04, rotate: 0 }}
+              whileHover={reduce ? undefined : { scale: 1.03 }}
               whileTap={{ scale: 0.96 }}
-              whileDrag={{ scale: 1.06, rotate: 1.5, zIndex: 6 }}
+              whileDrag={{ scale: 1.03, zIndex: 6 }}
               onClick={() => {
                 if (didDragRef.current) return;
                 onSelect(skill);
@@ -128,8 +157,7 @@ export default function Stack({
         <Eyebrow>Technical stack</Eyebrow>
         <RollingHeadline lines={['Five drawers,', 'one toolkit.']} />
         <p className="intro">
-          Select any technology to inspect how it is used and jump to related case studies.
-          {canDrag && !reduce ? ' Drag tiles gently inside each drawer.' : ''}
+          {`Select any technology to inspect how it is used and jump to related case studies.${canDrag && !reduce ? ' Drag tiles gently inside each drawer.' : ''}`}
         </p>
 
         <div className="stack-layout">

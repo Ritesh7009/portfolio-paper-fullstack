@@ -106,7 +106,7 @@ export interface Achievement {
   evidenceUrl?: string;
 }
 
-export const SITE_ORIGIN = 'https://ritesh.dev';
+export const SITE_ORIGIN = (process.env.SITE_URL?.trim() || 'https://ritesh.ai.studio').replace(/\/+$/, '');
 
 export const PROFILE = {
   name: 'Ritesh Choubey',
@@ -142,7 +142,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     type: 'Remote Internship',
     period: 'Nov 2025 – Jan 2026',
     summary:
-      'Built and integrated frontend UI views and backend REST APIs during a two-month remote internship.',
+      'Built and integrated frontend UI views and backend REST APIs during a remote internship.',
     highlights: [
       'Implemented REST API endpoints and JWT-based authentication flows using Node.js, Express.js, and MongoDB.',
       'Integrated React views against backend API contracts across responsive web screens.',
@@ -688,7 +688,7 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
         category: 'Databases',
         status: 'used',
         usage: 'Document storage used alongside Node.js and Express.js during the 3skill internship.',
-        experience: 'Applied in two-month remote full-stack internship tasks.',
+        experience: 'Applied in remote full-stack internship tasks.',
         projects: ['3skill Internship'],
       },
     ],

@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { PROFILE, type Project } from '../data/content';
 import { SPRINGS } from '../lib/motion';
+import { useModalScrollLock } from '../lib/useModalScrollLock';
 
 interface Line {
   id: number;
@@ -41,9 +42,11 @@ export default function InfoTerminal({
     { id: 1, kind: 'out', text: 'Type "help" for available commands.' },
   ]);
 
+  useModalScrollLock(true);
+
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -53,7 +56,7 @@ export default function InfoTerminal({
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      prev?.focus?.();
+      prev?.focus?.({ preventScroll: true });
     };
   }, [onClose]);
 
@@ -184,6 +187,7 @@ export default function InfoTerminal({
   return (
     <motion.div
       className="pong-backdrop"
+      data-lenis-prevent
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -191,6 +195,7 @@ export default function InfoTerminal({
     >
       <motion.div
         className="term-modal"
+        data-lenis-prevent
         role="dialog"
         aria-modal="true"
         aria-label="Info terminal"

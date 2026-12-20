@@ -120,9 +120,9 @@ function Letters({
         <motion.span
           key={i}
           className="hero-letter"
-          initial={reduce ? false : { y: '-90%', opacity: 0 }}
-          animate={{ y: '0%', opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 220, damping: 22, delay: baseDelay + i * 0.032 }}
+          initial={reduce ? false : { y: 6 }}
+          animate={{ y: 0 }}
+          transition={{ type: 'spring', stiffness: 280, damping: 24, delay: baseDelay + i * 0.015 }}
           whileHover={
             reduce || !interactive
               ? undefined
@@ -285,28 +285,28 @@ export default function Hero({
       <div className="frame hero-frame">
         <motion.div
           className="hero-meta"
-          initial={reduce ? false : { opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.32 }}
+          initial={reduce ? false : { y: -4 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.24 }}
         >
           <span className="pill">Backend · Java · Spring Boot · PostgreSQL</span>
-          <span className="right-meta">Bhopal, India · Class of {PROFILE.graduation}</span>
+          <span className="right-meta">{`Bhopal, India · Class of ${PROFILE.graduation}`}</span>
         </motion.div>
 
         <h1 aria-label="Ritesh Choubey">
           <span className="line" aria-hidden="true">
-            <Letters word="RITESH" baseDelay={0.05} interactive={!reduce && canDrag} reduce={reduce} />
+            <Letters word="RITESH" baseDelay={0} interactive={!reduce && canDrag} reduce={reduce} />
           </span>
           <span className="line red-line" aria-hidden="true">
-            <Letters word="CHOUBEY" baseDelay={0.22} interactive={!reduce && canDrag} reduce={reduce} />
+            <Letters word="CHOUBEY" baseDelay={0.05} interactive={!reduce && canDrag} reduce={reduce} />
           </span>
         </h1>
 
         <motion.div
           className="hero-bottom"
-          initial={reduce ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.36, delay: 0.25 }}
+          initial={reduce ? false : { y: 8 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.26 }}
         >
           <div className="hero-lede-wrap">
             <p className="hero-lede">{PROFILE.heroIntro}</p>

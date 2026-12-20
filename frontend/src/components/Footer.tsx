@@ -16,7 +16,7 @@ export default function Footer({
   return (
     <footer className="footer">
       <div className="frame footer-row">
-        <span className="copy">© {year} {PROFILE.name} · Built with React, Express &amp; SQLite</span>
+        <span className="copy">{`© ${year} ${PROFILE.name} · Built with React, Express & SQLite`}</span>
         <div className="footer-actions">
           <button type="button" className="btn" onClick={onOpenPalette}>
             ⌘K Menu

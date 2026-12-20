@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { SITE_ORIGIN, type Project } from '../data/content';
 import { SPRINGS } from '../lib/motion';
+import { useModalScrollLock } from '../lib/useModalScrollLock';
 import ArchitectureDiagram from './ArchitectureDiagram';
 import { ProjectVisual } from './CaseSheet';
 import { JaggedEdge } from './ui';
@@ -68,6 +69,7 @@ export default function CaseStudyPage({
 }) {
   const reduce = useReducedMotion();
   const [zoomed, setZoomed] = useState(false);
+  useModalScrollLock(zoomed);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -136,7 +138,7 @@ export default function CaseStudyPage({
             transition={SPRINGS.paper}
           >
             <p className="eyebrow">
-              Case study / {project.num} · {project.status}
+              {`Case study / ${project.num} · ${project.status}`}
             </p>
             <h1>{project.title}</h1>
             <p className="case-subtitle">{project.subtitle}</p>
@@ -290,6 +292,7 @@ export default function CaseStudyPage({
         {zoomed && project.screenshot && (
           <motion.div
             className="lightbox-backdrop"
+            data-lenis-prevent
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -323,7 +326,7 @@ export default function CaseStudyPage({
       <JaggedEdge fill="#16130e" />
       <footer className="footer">
         <div className="frame footer-row">
-          <span className="copy">© {new Date().getFullYear()} Ritesh Choubey</span>
+          <span className="copy">{`© ${new Date().getFullYear()} Ritesh Choubey`}</span>
           <div className="footer-actions">
             <a
               href="/#work"

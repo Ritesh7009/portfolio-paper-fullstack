@@ -11,13 +11,13 @@ import Footer from './components/Footer';
 import Hero from './components/Hero';
 import InfoTerminal from './components/InfoTerminal';
 import Marquee from './components/Marquee';
-import Nav, { scrollToId } from './components/Nav';
+import Nav, { SECTION_IDS, scrollToId } from './components/Nav';
 import PaperArcade from './components/PaperArcade';
 import PaperMascot from './components/PaperMascot';
 import ResumeModal from './components/ResumeModal';
 import Stack from './components/Stack';
 import Work from './components/Work';
-import { ConfettiCanvas, CursorTrail } from './components/ui';
+import { ConfettiCanvas } from './components/ui';
 import { ACHIEVEMENTS, EXPERIENCE, PROJECTS, SKILL_DRAWERS } from './data/content';
 import { confettiBurst, loadSiteData, type SiteData } from './lib/api';
 import { readMotionPref, writeMotionPref } from './lib/motion';
@@ -140,7 +140,7 @@ export default function App() {
   /* Lenis smooth scroll on homepage only (skipped for reduced motion and case-study pages). */
   useEffect(() => {
     if (reduce || activeSlug) return;
-    const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+    const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     let raf = 0;
     const loop = (time: number) => {
@@ -154,6 +154,50 @@ export default function App() {
       delete (window as unknown as { __lenis?: Lenis }).__lenis;
     };
   }, [reduce, activeSlug]);
+
+  /* Fresh-load deep links (/#work, /#about, /#stack, /#achievements, /#contact) + hashchange. */
+  useEffect(() => {
+    if (activeSlug) return;
+    const applyHash = () => {
+      const id = window.location.hash.replace(/^#/, '');
+      if (!id || !SECTION_IDS.has(id)) return;
+      scrollToId(id, { immediate: true, updateHash: false });
+    };
+    const rawHash = window.location.hash.replace(/^#/, '');
+    let cancelled = false;
+    let userScrolled = false;
+    const markUserScrolled = () => {
+      userScrolled = true;
+    };
+    if (rawHash && SECTION_IDS.has(rawHash)) {
+      window.addEventListener('wheel', markUserScrolled, { passive: true, once: true });
+      window.addEventListener('touchstart', markUserScrolled, { passive: true, once: true });
+      // Land immediately on first layout pass, then re-align once images/fonts settle if user hasn't scrolled
+      requestAnimationFrame(() => {
+        if (!cancelled) applyHash();
+      });
+      const t1 = window.setTimeout(() => {
+        if (!cancelled && !userScrolled) applyHash();
+      }, 180);
+      const t2 = window.setTimeout(() => {
+        if (!cancelled && !userScrolled) applyHash();
+      }, 650);
+      void document.fonts?.ready?.then(() => {
+        if (!cancelled && !userScrolled) applyHash();
+      });
+      window.addEventListener('hashchange', applyHash);
+      return () => {
+        cancelled = true;
+        clearTimeout(t1);
+        clearTimeout(t2);
+        window.removeEventListener('wheel', markUserScrolled);
+        window.removeEventListener('touchstart', markUserScrolled);
+        window.removeEventListener('hashchange', applyHash);
+      };
+    }
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, [activeSlug]);
 
   /* Global keyboard shortcuts: Ctrl/Cmd+K command palette, P arcade, ` terminal, Konami code Easter egg. */
   useEffect(() => {
@@ -226,7 +270,6 @@ export default function App() {
             onOpenPalette={() => setPaletteOpen(true)}
           />
           <CustomCursor motionOff={motionOff} />
-          {!motionOff && !anyModalOpen && <CursorTrail />}
           <ConfettiCanvas />
           <main>
             <Hero

@@ -1,8 +1,7 @@
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useState } from 'react';
 import type { Project } from '../data/content';
 import { confettiBurst } from '../lib/api';
-import { SPRINGS } from '../lib/motion';
 import CaseSheet, { ProjectVisual } from './CaseSheet';
 import { Eyebrow, JaggedEdge, RollingHeadline } from './ui';
 
@@ -15,14 +14,12 @@ function WorkCard({
   index,
   onOpenSheet,
   onOpenPage,
-  onHover,
   motionOff,
 }: {
   project: Project;
   index: number;
   onOpenSheet: (p: Project) => void;
   onOpenPage: (id: string) => void;
-  onHover: (p: Project | null) => void;
   motionOff: boolean;
 }) {
   const sysReduce = useReducedMotion();
@@ -35,12 +32,6 @@ function WorkCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-20px' }}
       transition={{ duration: 0.3, delay: Math.min(index * 0.04, 0.16), ease: [0.16, 1, 0.3, 1] }}
-      onMouseLeave={() => onHover(null)}
-      onMouseEnter={() => {
-        if (window.matchMedia('(pointer: fine) and (min-width: 1024px)').matches) {
-          onHover(project);
-        }
-      }}
     >
       <a
         href={`/projects/${project.id}/`}
@@ -58,7 +49,7 @@ function WorkCard({
       <div className="work-card-copy">
         <div className="work-meta-line">
           <span className="work-kicker">{cleanKind(project.kind)}</span>
-          <span className="work-meta-sep" aria-hidden="true">·</span>
+          <span className="work-meta-sep" aria-hidden="true"> · </span>
           <span className="work-status-text">{project.status}</span>
         </div>
 
@@ -132,35 +123,12 @@ export default function Work({
   motionOff: boolean;
 }) {
   const [sheetProject, setSheetProject] = useState<Project | null>(null);
-  const [hovered, setHovered] = useState<Project | null>(null);
-  const [isFinePointer, setIsFinePointer] = useState(false);
-  const sysReduce = useReducedMotion();
-  const reduce = Boolean(sysReduce) || motionOff;
-  const mx = useSpring(useMotionValue(0), { stiffness: 300, damping: 30, mass: 0.55 });
-  const my = useSpring(useMotionValue(0), { stiffness: 300, damping: 30, mass: 0.55 });
-
-  useEffect(() => {
-    const mq = window.matchMedia('(pointer: fine) and (min-width: 1024px)');
-    const sync = () => setIsFinePointer(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
 
   return (
     <section
       id="work"
       className="work section-pad"
       aria-label="Selected work"
-      onMouseMove={(e) => {
-        if (!isFinePointer || reduce) return;
-        const previewW = 256;
-        const previewH = 160;
-        const clampedX = Math.max(20, Math.min(window.innerWidth - previewW - 24, e.clientX + 26));
-        const clampedY = Math.max(20, Math.min(window.innerHeight - previewH - 24, e.clientY + 22));
-        mx.set(clampedX);
-        my.set(clampedY);
-      }}
     >
       <div className="frame">
         <Eyebrow>Selected work</Eyebrow>
@@ -178,30 +146,11 @@ export default function Work({
               index={i}
               onOpenSheet={setSheetProject}
               onOpenPage={onOpenProject}
-              onHover={setHovered}
               motionOff={motionOff}
             />
           ))}
         </div>
       </div>
-
-      {/* Subtle, viewport-clamped floating preview on desktop fine pointers only */}
-      <AnimatePresence>
-        {isFinePointer && !reduce && hovered && !sheetProject && (
-          <motion.div
-            key={hovered.id}
-            className="cursor-preview"
-            style={{ left: mx, top: my }}
-            initial={{ opacity: 0, scale: 0.92, rotate: -0.6 }}
-            animate={{ opacity: 1, scale: 1, rotate: -0.6 }}
-            exit={{ opacity: 0, scale: 0.94 }}
-            transition={SPRINGS.crisp}
-            aria-hidden="true"
-          >
-            <ProjectVisual project={hovered} compact />
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <AnimatePresence>
         {sheetProject && (

@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
 import { PROFILE } from '../data/content';
 import { SPRINGS } from '../lib/motion';
+import { useModalScrollLock } from '../lib/useModalScrollLock';
 
 /**
  * Interactive PDF Resume Viewer modal.
@@ -19,11 +20,11 @@ export default function ResumeModal({
   const closeRef = useRef<HTMLButtonElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
 
+  useModalScrollLock(true);
+
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -49,14 +50,14 @@ export default function ResumeModal({
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
-      prev?.focus?.();
+      prev?.focus?.({ preventScroll: true });
     };
   }, [onClose]);
 
   return (
     <motion.div
       className="pong-backdrop"
+      data-lenis-prevent
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -65,6 +66,7 @@ export default function ResumeModal({
       <motion.div
         ref={modalRef}
         className="resume-modal"
+        data-lenis-prevent
         role="dialog"
         aria-modal="true"
         aria-label="Resume viewer"

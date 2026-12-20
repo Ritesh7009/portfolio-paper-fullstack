@@ -1,9 +1,10 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
 import type { Project } from '../data/content';
+import { useModalScrollLock } from '../lib/useModalScrollLock';
 import ArchitectureDiagram from './ArchitectureDiagram';
 
-/** Renders real verified project screenshots, or an honest editorial blueprint plate when no public screenshot exists. */
+/** Renders real verified project screenshots, or intentional designed paper plates using only verified case-study facts. */
 export function ProjectVisual({ project, compact = false }: { project: Project; compact?: boolean }) {
   if (project.screenshot) {
     return (
@@ -16,6 +17,77 @@ export function ProjectVisual({ project, compact = false }: { project: Project; 
       />
     );
   }
+
+  if (project.id === 'reposentry-ai') {
+    const stages = project.architecture.nodes;
+    return (
+      <div
+        className="designed-plate plate-reposentry"
+        role="img"
+        aria-label={`${project.title} — ${project.status}. Pipeline: ${stages.map((s) => s.label).join(' → ')}`}
+      >
+        <div className="dp-header">
+          <span className="dp-kicker">GitLab CI Pipeline</span>
+          <span className="plate-tag dp-tag-ink">{project.status}</span>
+        </div>
+        <div className="dp-pipeline" aria-hidden="true">
+          {stages.map((node, i) => (
+            <div key={node.id} className="dp-stage-wrap">
+              <div className={`dp-node tone-${node.tone}`}>
+                <span className="dp-node-idx">{`0${i + 1}`}</span>
+                <strong>{node.label}</strong>
+                <span>{node.sublabel}</span>
+              </div>
+              {i < stages.length - 1 && <span className="dp-arrow">→</span>}
+            </div>
+          ))}
+        </div>
+        <div className="dp-footer">
+          <span>{project.tech.join(' · ')}</span>
+          <span className="dp-loop">↺ Feedback to MR</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (project.id === 'shopaura') {
+    const screens = project.architecture.nodes;
+    return (
+      <div
+        className="designed-plate plate-shopaura"
+        role="img"
+        aria-label={`${project.title} — ${project.status}. Flow: ${screens.map((s) => s.label).join(' → ')}`}
+      >
+        <div className="dp-header">
+          <span className="dp-kicker">Figma Mobile UI Spec</span>
+          <span className="plate-tag">{project.status}</span>
+        </div>
+        <div className="dp-phones" aria-hidden="true">
+          {screens.map((node, i) => (
+            <div key={node.id} className="dp-phone-card">
+              <div className="dp-phone-top">
+                <span className="dp-phone-dot" />
+                <span>{`0${i + 1}`}</span>
+              </div>
+              <div className={`dp-phone-body screen-${i}`}>
+                <div className="dp-wire-block" />
+                <div className="dp-wire-line w-full" />
+                <div className="dp-wire-line w-short" />
+              </div>
+              <div className="dp-phone-foot">
+                <strong>{node.label}</strong>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="dp-footer">
+          <span>{project.tech.join(' · ')}</span>
+          <span className="dp-loop">Concept Flow</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="concept-plate" role="img" aria-label={`${project.title} — ${project.status}`}>
       <span className="plate-tag">{project.status}</span>
@@ -37,10 +109,13 @@ export default function CaseSheet({
   const reduce = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
+  const skipRestoreRef = useRef(false);
+
+  useModalScrollLock(true, skipRestoreRef);
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
+    closeRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'Tab' && sheetRef.current) {
@@ -60,11 +135,9 @@ export default function CaseSheet({
       }
     };
     document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-      previouslyFocused?.focus?.();
+      previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, [onClose]);
 
@@ -72,6 +145,7 @@ export default function CaseSheet({
     <>
       <motion.div
         className="sheet-backdrop"
+        data-lenis-prevent
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -81,6 +155,7 @@ export default function CaseSheet({
       <motion.div
         ref={sheetRef}
         className="case-sheet"
+        data-lenis-prevent
         role="dialog"
         aria-modal="true"
         aria-labelledby={`sheet-title-${project.id}`}
@@ -95,7 +170,7 @@ export default function CaseSheet({
         </button>
 
         <p className="sheet-eyebrow">
-          Case study / {project.num} · {project.status}
+          {`Case study / ${project.num} · ${project.status}`}
         </p>
         <h3 id={`sheet-title-${project.id}`}>{project.title}</h3>
         <p className="sheet-kind">{project.kind}</p>
@@ -133,6 +208,7 @@ export default function CaseSheet({
             className="btn btn-yellow"
             onClick={(e) => {
               e.preventDefault();
+              skipRestoreRef.current = true;
               onClose();
               onOpenFullPage(project.id);
             }}

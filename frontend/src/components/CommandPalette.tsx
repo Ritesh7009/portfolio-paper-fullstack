@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PROFILE, type Project } from '../data/content';
 import { SPRINGS } from '../lib/motion';
+import { useModalScrollLock } from '../lib/useModalScrollLock';
 
 export interface CommandAction {
   id: string;
@@ -97,11 +98,11 @@ export default function CommandPalette({
     setActiveIdx(0);
   }, [query]);
 
+  useModalScrollLock(true);
+
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
-    inputRef.current?.focus();
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    inputRef.current?.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -112,8 +113,7 @@ export default function CommandPalette({
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
-      prev?.focus?.();
+      prev?.focus?.({ preventScroll: true });
     };
   }, [onClose]);
 
@@ -137,6 +137,7 @@ export default function CommandPalette({
   return (
     <motion.div
       className="cmd-backdrop"
+      data-lenis-prevent
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -145,6 +146,7 @@ export default function CommandPalette({
       <motion.div
         ref={dialogRef}
         className="cmd-dialog"
+        data-lenis-prevent
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
