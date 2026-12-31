@@ -50,7 +50,7 @@ export default function CommandPalette({
     const base: CommandAction[] = [
       { id: 'nav-work', label: 'Go to Projects', group: 'Navigation', hint: '#work', keywords: 'work showcase portfolio', run: () => onNavigateSection('work') },
       { id: 'nav-about', label: 'Go to About & Experience', group: 'Navigation', hint: '#about', keywords: 'bio internship 3skill education', run: () => onNavigateSection('about') },
-      { id: 'nav-stack', label: 'Go to Technical Stack', group: 'Navigation', hint: '#stack', keywords: 'skills drawers java spring redis', run: () => onNavigateSection('stack') },
+      { id: 'nav-stack', label: 'Go to Technical Stack', group: 'Navigation', hint: '#stack', keywords: 'skills tools java spring redis', run: () => onNavigateSection('stack') },
       { id: 'nav-achievements', label: 'Go to Achievements', group: 'Navigation', hint: '#achievements', keywords: 'wins timeline finalist', run: () => onNavigateSection('achievements') },
       { id: 'nav-contact', label: 'Go to Contact', group: 'Navigation', hint: '#contact', keywords: 'email message form', run: () => onNavigateSection('contact') },
       ...projects.map<CommandAction>((p) => ({
@@ -61,12 +61,12 @@ export default function CommandPalette({
         keywords: `${p.subtitle} ${p.kind} ${p.tech.join(' ')}`,
         run: () => onOpenProject(p.id),
       })),
-      { id: 'act-resume', label: 'Open Resume Viewer', group: 'Actions', hint: 'PDF', keywords: 'cv download', run: onOpenResume },
+      { id: 'act-resume', label: 'Open Resume Viewer', group: 'Actions', hint: 'PDF', keywords: 'cv download résumé', run: onOpenResume },
       { id: 'act-github', label: 'Open GitHub Profile', group: 'Actions', hint: '↗', keywords: 'code repos ritesh7009', href: PROFILE.github },
       { id: 'act-linkedin', label: 'Open LinkedIn Profile', group: 'Actions', hint: '↗', keywords: 'social profile', href: PROFILE.linkedin },
       { id: 'play-arcade', label: 'Open Paper Arcade', group: 'Play', hint: 'P', keywords: 'games pong snake breakout dodge', run: onOpenArcade },
       { id: 'play-terminal', label: 'Open Info Terminal', group: 'Play', hint: '`', keywords: 'retro console cli help', run: onOpenTerminal },
-      { id: 'play-gravity', label: gravityOn ? 'Reset Hero Shapes Gravity' : 'Toggle Hero Gravity Mode', group: 'Play', hint: 'FX', keywords: 'physics antigravity drop', run: onToggleGravity },
+      { id: 'play-gravity', label: gravityOn ? 'Reset Hero Gravity' : 'Toggle Hero Gravity Mode', group: 'Play', hint: 'FX', keywords: 'physics antigravity drop', run: onToggleGravity },
       { id: 'act-motion', label: motionOff ? 'Enable Decorative Animations' : 'Reduce Decorative Animations', group: 'Actions', hint: 'A11y', keywords: 'motion reduced accessibility', run: onToggleMotion },
     ];
     return base;

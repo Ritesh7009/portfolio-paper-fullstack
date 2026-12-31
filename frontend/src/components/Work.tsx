@@ -1,172 +1,80 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
 import type { Project } from '../data/content';
-import { confettiBurst } from '../lib/api';
 import CaseSheet, { ProjectVisual } from './CaseSheet';
-import { Eyebrow, JaggedEdge, RollingHeadline } from './ui';
+import { Eyebrow, JaggedEdge } from './ui';
 
-function cleanKind(kind: string): string {
-  return kind.replace(/\s*·\s*(Live|In progress|Completed|Concept|Prototype)$/i, '').trim();
-}
+const order = ['mandisaathi', 'currio', 'kisansarthi', 'netawatch', 'nicsys-tea'];
 
-function WorkCard({
-  project,
-  index,
-  onOpenSheet,
-  onOpenPage,
-  motionOff,
-}: {
-  project: Project;
-  index: number;
-  onOpenSheet: (p: Project) => void;
-  onOpenPage: (id: string) => void;
-  motionOff: boolean;
-}) {
-  const sysReduce = useReducedMotion();
-  const reduce = Boolean(sysReduce) || motionOff;
-
-  return (
-    <motion.article
-      className="work-card compact"
-      initial={reduce ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-20px' }}
-      transition={{ duration: 0.3, delay: Math.min(index * 0.04, 0.16), ease: [0.16, 1, 0.3, 1] }}
-    >
-      <a
-        href={`/projects/${project.id}/`}
-        className="work-thumb"
-        data-cursor="Open Case"
-        onClick={(e) => {
-          e.preventDefault();
-          onOpenPage(project.id);
-        }}
-        aria-label={`Open ${project.title} case study`}
-      >
-        <ProjectVisual project={project} compact />
-      </a>
-
-      <div className="work-card-copy">
-        <div className="work-meta-line">
-          <span className="work-kicker">{cleanKind(project.kind)}</span>
-          <span className="work-meta-sep" aria-hidden="true"> · </span>
-          <span className="work-status-text">{project.status}</span>
-        </div>
-
-        <h3>
-          <a
-            href={`/projects/${project.id}/`}
-            className="work-title-link"
-            data-cursor="Open Case"
-            onClick={(e) => {
-              e.preventDefault();
-              onOpenPage(project.id);
-            }}
-          >
-            {project.title}
-          </a>
-        </h3>
-
-        <p className="work-desc">{project.desc}</p>
-
-        <ul className="work-tech-inline" aria-label={`${project.title} key technologies`}>
-          {project.tech.slice(0, 4).map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
-
-        <div className="work-links">
-          <a
-            href={`/projects/${project.id}/`}
-            className="work-action primary"
-            data-cursor="Open Case"
-            onClick={(e) => {
-              e.preventDefault();
-              confettiBurst(e.clientX, e.clientY);
-              onOpenPage(project.id);
-            }}
-          >
-            Case study →
-          </a>
-          <button
-            type="button"
-            className="work-action"
-            data-cursor="Inspect"
-            onClick={() => onOpenSheet(project)}
-            aria-haspopup="dialog"
-          >
-            Preview
-          </button>
-          {project.live && (
-            <a href={project.live} className="work-action" target="_blank" rel="noreferrer">
-              Live ↗
-            </a>
-          )}
-          {project.github && (
-            <a href={project.github} className="work-action" target="_blank" rel="noreferrer">
-              GitHub ↗
-            </a>
-          )}
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
-export default function Work({
-  projects,
-  onOpenProject,
-  motionOff,
-}: {
+interface WorkProps {
   projects: Project[];
   onOpenProject: (id: string) => void;
   motionOff: boolean;
-}) {
-  const [sheetProject, setSheetProject] = useState<Project | null>(null);
+}
 
-  return (
-    <section
-      id="work"
-      className="work section-pad"
-      aria-label="Selected work"
-    >
-      <div className="frame">
-        <Eyebrow>Selected work</Eyebrow>
-        <RollingHeadline lines={['Selected systems,', 'from idea to live.']} />
-        <p className="intro">
-          Live projects and demos across agricultural intelligence, real-time procurement, personalized learning, civic data, and commerce.
-        </p>
+export default function Work({ projects, onOpenProject, motionOff }: WorkProps) {
+  const [selected, setSelected] = useState('');
+  const [sheet, setSheet] = useState<Project | null>(null);
+  const systemReduce = useReducedMotion();
+  const ranked = [...projects].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  const active = ranked.find(p => p.id === selected) ?? ranked[0];
 
-        <div className="work-list">
-          {projects.map((p, i) => (
-            <WorkCard
-              key={p.id}
-              project={p}
-              index={i}
-              onOpenSheet={setSheetProject}
-              onOpenPage={onOpenProject}
-              motionOff={motionOff}
-            />
-          ))}
+  function titleLink(project: Project) {
+    return (
+      <a href={`/projects/${project.id}/`} onClick={event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onOpenProject(project.id);
+      }}>
+        {project.title} <span aria-hidden="true">↗</span>
+      </a>
+    );
+  }
+
+  function preview(project: Project) {
+    return (
+      <div className="work-proof">
+        <button type="button" onClick={() => setSheet(project)} aria-haspopup="dialog"
+          aria-label={`Preview ${project.title}`}>
+          <ProjectVisual project={project} />
+        </button>
+        <div className="proof-links">
+          <button className="ink-link" onClick={() => setSheet(project)} aria-haspopup="dialog">Preview</button>
+          {project.live && <a className="ink-link" href={project.live} target="_blank" rel="noreferrer">Live site ↗</a>}
+          {project.github && <a className="ink-link" href={project.github} target="_blank" rel="noreferrer">GitHub ↗</a>}
         </div>
       </div>
+    );
+  }
 
-      <AnimatePresence>
-        {sheetProject && (
-          <CaseSheet
-            project={sheetProject}
-            onClose={() => setSheetProject(null)}
-            onOpenFullPage={onOpenProject}
-          />
-        )}
-      </AnimatePresence>
-
-      <div
-        style={{ marginTop: 'clamp(48px, 7vw, 88px)', marginBottom: 'calc(-1 * clamp(64px, 9vw, 112px))' }}
-        aria-hidden="true"
-      >
-        <JaggedEdge fill="#f4efe4" />
+  return (
+    <section id="work" className="work section-pad" aria-label="Selected work">
+      <div className="frame">
+        <Eyebrow>Selected work</Eyebrow>
+        <div className="project-index">
+          <div>
+            {ranked.map(project => (
+              <article key={project.id} className="project-row" data-active={project === active}
+                onMouseEnter={() => setSelected(project.id)} onFocus={() => setSelected(project.id)}>
+                <h3>{titleLink(project)}</h3>
+                <p>{project.subtitle}</p>
+                <div className="mobile-proof">{preview(project)}</div>
+              </article>
+            ))}
+          </div>
+          {active && <div className="desktop-proof">
+            <motion.div key={active.id}
+              initial={systemReduce || motionOff ? false : { opacity: 0.55, y: 6 }}
+              animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
+              {preview(active)}
+            </motion.div>
+          </div>}
+        </div>
       </div>
+      <AnimatePresence>
+        {sheet && <CaseSheet project={sheet} onClose={() => setSheet(null)} onOpenFullPage={onOpenProject} />}
+      </AnimatePresence>
+      <div className="hero-edge" aria-hidden="true"><JaggedEdge fill="#f4efe4" /></div>
     </section>
   );
 }

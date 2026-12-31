@@ -10,7 +10,6 @@ import CustomCursor from './components/CustomCursor';
 import Footer from './components/Footer';
 import Hero from './components/Hero';
 import InfoTerminal from './components/InfoTerminal';
-import Marquee from './components/Marquee';
 import Nav, { SECTION_IDS, scrollToId } from './components/Nav';
 import PaperArcade from './components/PaperArcade';
 import PaperMascot from './components/PaperMascot';
@@ -273,12 +272,10 @@ export default function App() {
           <ConfettiCanvas />
           <main>
             <Hero
-              onPlayArcade={() => setArcadeOpen(true)}
               gravityOn={gravityOn}
               onResetGravity={() => setGravityOn(false)}
               motionOff={motionOff}
             />
-            <Marquee />
             <Work projects={data.projects} onOpenProject={openProject} motionOff={motionOff} />
             <About experience={data.experience} onOpenResume={() => setResumeOpen(true)} />
             <Stack
