@@ -148,7 +148,7 @@ export default function Nav({ onPlayArcade, onOpenPalette, reduce }: NavProps) {
           </div>
           <nav aria-label="Primary">
             {[{ id: 'home', label: 'Home' }, ...LINKS].map(({ id, label }, index) => (
-              <a key={id} href={'#' + id} style={{ animationDelay: index * 35 + 'ms' }}
+              <a key={id} aria-label={label} href={'#' + id} style={{ animationDelay: index * 35 + 'ms' }}
                 onClick={event => {
                   event.preventDefault();
                   close(() => {
@@ -159,7 +159,15 @@ export default function Nav({ onPlayArcade, onOpenPalette, reduce }: NavProps) {
                       target.focus({ preventScroll: true });
                     }
                   });
-                }}>{label}<span aria-hidden="true">→</span></a>
+                }}>
+                <span className="roll-label" aria-hidden="true">
+                  {Array.from(label, (letter, position) => (
+                    <span className="roll-letter" key={position} data-letter={letter}
+                      style={{ transitionDelay: position * 16 + 'ms' }}>{letter}</span>
+                  ))}
+                </span>
+                <span className="menu-arrow" aria-hidden="true">→</span>
+              </a>
             ))}
           </nav>
           <div className="menu-social">
