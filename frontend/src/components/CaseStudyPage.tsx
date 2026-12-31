@@ -173,7 +173,10 @@ export default function CaseStudyPage({
           </motion.header>
 
           {project.id === 'currio' ? <CurrioTour /> : (
-          <div className="browser-demo-frame">
+          <motion.div className="browser-demo-frame" key={project.id}
+            initial={reduce || document.documentElement.dataset.reduce === 'true' ? false : { rotateX: 9, transformPerspective: 1100, y: 28 }}
+            whileInView={{ rotateX: 0, y: 0 }} viewport={{ once: true }}
+            transition={{ duration: 0.55, ease: 'easeOut' }}>
             <div className="browser-demo-bar">
               <span className="browser-demo-url">
                 {project.live ? project.live.replace(/^https?:\/\//, '') : `${project.id}.local`}
@@ -196,7 +199,7 @@ export default function CaseStudyPage({
             >
               <ProjectVisual project={project} />
             </div>
-          </div>
+          </motion.div>
           )}
 
           <section className="case-section case-grid-two" aria-label="Problem and solution">
@@ -325,7 +328,7 @@ export default function CaseStudyPage({
         )}
       </AnimatePresence>
 
-      <JaggedEdge fill="#16130e" />
+      <JaggedEdge fill="var(--ink)" />
       <footer className="footer">
         <div className="frame footer-row">
           <span className="copy">{`© ${new Date().getFullYear()} Ritesh Choubey`}</span>

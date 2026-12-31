@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useRef, useState, type FormEvent } from 'react';
 import { PROFILE } from '../data/content';
-import { confettiBurst, sendContact } from '../lib/api';
+import { sendContact } from '../lib/api';
 import { Eyebrow, RollingHeadline } from './ui';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -16,8 +16,9 @@ const LINKS = [
 
 type FieldErrors = Partial<Record<'name' | 'email' | 'message', string>>;
 
-export default function Contact() {
-  const reduce = useReducedMotion();
+export default function Contact({ motionOff }: { motionOff: boolean }) {
+  const systemReduce = useReducedMotion();
+  const reduce = motionOff || systemReduce;
   const [status, setStatus] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [sending, setSending] = useState(false);
@@ -67,8 +68,7 @@ export default function Contact() {
       lastSubmittedRef.current = signature;
       setStatus({ kind: 'ok', text: 'Message saved on the server — thank you! I will reply by email.' });
       formRef.current?.reset();
-      const r = formRef.current?.getBoundingClientRect();
-      if (r) confettiBurst(r.left + r.width / 2, r.top + 80);
+
     } catch (err) {
       setStatus({
         kind: 'err',
@@ -110,9 +110,9 @@ export default function Contact() {
             ))}
           </div>
 
-          <form ref={formRef} className="contact-form" onSubmit={onSubmit} noValidate>
+          <form ref={formRef} className="contact-form" onInput={() => setStatus(null)} onSubmit={onSubmit} noValidate>
             <h3>Send a note</h3>
-            <p>Validated, rate-limited, and saved straight to the backend.</p>
+            
             <div className="field">
               <label htmlFor="cf-name">Your name</label>
               <input
@@ -192,7 +192,12 @@ export default function Contact() {
                     exit={{ opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 18 }}
                   >
-                    Sealed &amp; Delivered
+                    Sent
+                    {!reduce && Array.from({ length: 16 }, (_, i) => (
+                      <motion.i key={i} aria-hidden="true" className="ink-speck"
+                        animate={{ x: 65 * Math.cos(i * 2.4), y: 50 * Math.sin(i * 2.4), opacity: 0 }}
+                        transition={{ duration: .6, delay: i * .012 }} />
+                    ))}
                   </motion.span>
                 )}
               </AnimatePresence>
