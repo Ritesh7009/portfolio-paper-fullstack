@@ -67,6 +67,14 @@ interface NavProps {
   reduce: boolean;
 }
 
+const greetings = [
+  ['en', 'Hello'],
+  ['fr', 'Bonjour'],
+  ['es', 'Hola'],
+  ['it', 'Ciao'],
+  ['hi', 'नमस्ते'],
+] as const;
+
 function firstVisit() {
   try {
     return !location.hash && !window.scrollY && !sessionStorage.getItem('coverSeen');
@@ -79,7 +87,7 @@ export default function Nav({ onPlayArcade, onOpenPalette, reduce }: NavProps) {
   const menu = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [intro, setIntro] = useState(firstVisit);
-  useModalScrollLock(open);
+  useModalScrollLock(open || (intro && !reduce));
 
   function dismissIntro() {
     setIntro(false);
@@ -98,10 +106,26 @@ export default function Nav({ onPlayArcade, onOpenPalette, reduce }: NavProps) {
 
   return (
     <>
-      {intro && !reduce && <div className="word-entry" aria-hidden="true"
-        onAnimationEnd={e => { if (e.target === e.currentTarget) dismissIntro(); }}>
-        <span>नमस्ते</span><span>Hello</span><span>Ritesh Choubey</span>
-      </div>}
+      {intro && !reduce && (
+        <button type="button" className="word-entry"
+          style={{ animationDelay: `calc(var(--word-time) * ${greetings.length} + .9s)` }}
+          aria-label="Skip introduction"
+          autoFocus onClick={dismissIntro}
+          onKeyDown={event => {
+            if (event.key === 'Escape' || event.key === 'Tab') dismissIntro();
+          }}
+          onAnimationEnd={event => {
+            if (event.target === event.currentTarget) dismissIntro();
+          }}>
+          {greetings.map(([lang, word], index) => (
+            <span key={lang} lang={lang} aria-hidden="true"
+              style={{ animationDelay: `calc(var(--word-time) * ${index})` }}>{word}</span>
+          ))}
+          <span className="entry-name" aria-hidden="true"
+            style={{ animationDelay: `calc(var(--word-time) * ${greetings.length})` }}>Ritesh Choubey</span>
+          <small>Skip intro</small>
+        </button>
+      )}
       <header className="masthead">
         <div className="frame header-line">
           <a className="monogram" href="#home" aria-label="Ritesh Choubey, home"
