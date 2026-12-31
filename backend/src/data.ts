@@ -154,8 +154,63 @@ export const EXPERIENCE: ExperienceItem[] = [
 
 export const PROJECTS: Project[] = [
   {
-    id: 'mandisaathi',
+    id: 'currio',
     num: '01',
+    title: 'Currio',
+    subtitle: 'Structured self-paced learning',
+    kind: 'Learning Workspace',
+    status: 'Live beta',
+    featured: true,
+    desc: 'Personal learning workspace that organizes YouTube playlists, videos, articles and notes into courses with active recall, practice tracking and study planning.',
+    overview:
+      'Currio brings scattered educational resources into a single learner-owned workspace. Learners can organize courses, track progress, review mistakes, manage notes and plan study sessions.',
+    problem:
+      'Self-directed learners frequently switch between video playlists, notes, practice resources and calendars, making it difficult to maintain a clear curriculum and track progress.',
+    solution:
+      'A structured learning workspace with Learn, Library, Practice and Plan destinations, backed by Firebase Authentication and Cloud Firestore.',
+    contribution:
+      'Built and iterated on the full-stack learning workspace, including resource import, course organization, learning progress, study planning, and the authentication and data integration.',
+    implementation: [
+      'React 19 and TypeScript frontend with Vite 7, Tailwind CSS v4, TanStack Query, Zustand and Workbox PWA.',
+      'Express 5 server verifies Firebase ID tokens and proxies YouTube metadata when configured; manual links remain supported.',
+      'Firebase Authentication and Cloud Firestore support account-scoped learning data.',
+      'Structured courses, notes and resources organized alongside active recall, practice tracking, mistake logging and study planning.',
+    ],
+    challenges: [
+      'Organizing individual videos and playlists into useful learning sequences rather than an undifferentiated list.',
+      'Keeping progress, practice, notes and plans consistent across a learner’s workspace.',
+      'Preserving clear beta limitations and fallback behavior when optional integrations are unavailable.',
+    ],
+    outcomes: [
+      'Public live beta and source repository available; ongoing stabilization and iterative product development.',
+    ],
+    verification:
+      'Source and documented architecture are available in the StudyOS repository. Currio is a live beta; no user adoption, learning-outcome metrics or completed production readiness are claimed.',
+    tech: ['React 19', 'TypeScript', 'Express 5', 'Firebase Firestore', 'Firebase Auth', 'Vite 7', 'Tailwind CSS v4', 'Workbox PWA', 'YouTube Data API'],
+    live: 'https://currio.ai.studio/',
+    screenshot: '/projects/currio.webp',
+    screenshotAlt: 'Currio homepage with the “Turn curiosity into curriculum” headline and playlist import',
+    github: 'https://github.com/Ritesh7009/StudyOS',
+    architecture: {
+      caption: 'Currio resource import, authentication, course views and learner data.',
+      nodes: [
+        { id: 'ui', label: 'React PWA', sublabel: 'Learn · Practice · Plan', tone: 'yellow' },
+        { id: 'api', label: 'Express 5', sublabel: 'Token verification', tone: 'blue' },
+        { id: 'yt', label: 'YouTube API', sublabel: 'Metadata (optional)', tone: 'red' },
+        { id: 'auth', label: 'Firebase Auth', sublabel: 'Account identity', tone: 'paper' },
+        { id: 'db', label: 'Cloud Firestore', sublabel: 'Learner data', tone: 'ink' },
+      ],
+      edges: [
+        { from: 'ui', to: 'api', label: 'ID token' },
+        { from: 'api', to: 'yt', label: 'Metadata' },
+        { from: 'ui', to: 'auth', label: 'Sign-in' },
+        { from: 'ui', to: 'db', label: 'Account data' },
+      ],
+    },
+  },
+  {
+    id: 'mandisaathi',
+    num: '02',
     title: 'MandiSaathi',
     subtitle: 'Voice search for mandi prices',
     kind: 'Agricultural Market Intelligence · Live',
@@ -200,7 +255,7 @@ export const PROJECTS: Project[] = [
       'Docker',
     ],
     screenshot: '/projects/mandisaathi.webp',
-    screenshotAlt: 'MandiSaathi live interface showing multilingual voice search and APMC mandi prices',
+    screenshotAlt: 'MandiSaathi in English showing voice search and APMC market prices',
     live: 'https://mandisaathi.ai.studio/',
     github: 'https://github.com/Ritesh7009/MandiSaathi',
     architecture: {
@@ -221,8 +276,71 @@ export const PROJECTS: Project[] = [
     },
   },
   {
+    id: 'netawatch',
+    num: '03',
+    title: 'NetaWatch',
+    subtitle: 'Tracking India’s Lok Sabha MPs',
+    kind: 'Civic Intelligence Observatory · Live',
+    status: 'Live deployment',
+    featured: true,
+    desc: 'Civic intelligence observatory tracking India’s 543 Lok Sabha MPs across financial disclosures, judicial records, parliamentary attendance, and constituency GIS data.',
+    overview:
+      'NetaWatch consolidates fragmented parliamentary filings, election affidavits, attendance records, and constituency geometry into a searchable public evidence dashboard covering all 543 Lok Sabha MPs.',
+    problem:
+      'Public parliamentary attendance, election affidavits, and constituency records live across fragmented filings that are hard for citizens to compare.',
+    solution:
+      'An interactive multi-tab dossier dashboard with constituency GIS maps, structured comparison views, an Express.js API gateway with rate limiting, and ARIA-anchored WebMCP navigation hooks.',
+    contribution:
+      'Built the interactive frontend modules, Express API gateway with rate limiting, D3/TopoJSON constituency visualizations, and ARIA-anchored WebMCP navigation hooks.',
+    implementation: [
+      '543 Lok Sabha MP dossiers spanning financial disclosures, judicial ledgers, attendance, and dynasty radar.',
+      'D3 and TopoJSON constituency vector maps paired with Recharts financial comparisons.',
+      'Express.js backend gateway with express-rate-limit protection.',
+      'ARIA-anchored tab and selection contracts exposing structured deck navigation for WebMCP agents.',
+    ],
+    challenges: [
+      'Structuring multi-tab dossier state with explicit ARIA tab/selection contracts so WebMCP browser agents can navigate reliably.',
+      'Rendering 543-constituency vector maps and comparative financial ledgers without layout jank.',
+    ],
+    outcomes: [
+      'Live civic intelligence deployment serving public constituency and parliamentary comparison views.',
+    ],
+    verification:
+      'Live deployment verified at netawatch.ai.studio with public source code on GitHub. All 543 Lok Sabha constituencies are represented in the dataset structure; no external user-count metrics are claimed.',
+    tech: [
+      'React 19',
+      'TypeScript',
+      'Vite 6',
+      'Tailwind CSS',
+      'Express.js',
+      'D3',
+      'TopoJSON',
+      'Recharts',
+      'GSAP',
+      'WebMCP',
+    ],
+    screenshot: '/projects/netawatch.webp',
+    screenshotAlt: 'NetaWatch live parliamentary evidence dashboard showing MP search and audit cards',
+    live: 'https://netawatch.ai.studio/',
+    github: 'https://github.com/Ritesh7009/netawatch',
+    architecture: {
+      caption: 'Civic dossier rendering, rate-limited API gateway, and WebMCP navigation contracts.',
+      nodes: [
+        { id: 'ui', label: 'React 19 + D3', sublabel: 'TopoJSON · Recharts', tone: 'yellow' },
+        { id: 'mcp', label: 'ARIA / WebMCP', sublabel: 'Structured Nav', tone: 'red' },
+        { id: 'gw', label: 'Express Gateway', sublabel: 'Rate Limited', tone: 'blue' },
+        { id: 'data', label: 'MP Dossiers', sublabel: '543 Constituencies', tone: 'ink' },
+      ],
+      edges: [
+        { from: 'ui', to: 'mcp', label: 'Contracts' },
+        { from: 'ui', to: 'gw', label: 'HTTPS' },
+        { from: 'gw', to: 'data', label: 'Query' },
+      ],
+    },
+  },
+  {
     id: 'kisansarthi',
-    num: '02',
+    num: '04',
     title: 'KisanSarthi',
     subtitle: 'Real-time mandi queues',
     kind: 'APMC Procurement Platform · SIH 2026',
@@ -285,122 +403,6 @@ export const PROJECTS: Project[] = [
         { from: 'sb', to: 'redis', label: 'Locks' },
         { from: 'sb', to: 'pg', label: 'ACID' },
         { from: 'redis', to: 'ws', label: 'State' },
-      ],
-    },
-  },
-  {
-    id: 'currio',
-    num: '03',
-    title: 'Currio',
-    subtitle: 'Structured self-paced learning',
-    kind: 'Learning Workspace',
-    status: 'Live beta',
-    featured: true,
-    desc: 'Personal learning workspace that organizes YouTube playlists, videos, articles and notes into courses with active recall, practice tracking and study planning.',
-    overview:
-      'Currio brings scattered educational resources into a single learner-owned workspace. Learners can organize courses, track progress, review mistakes, manage notes and plan study sessions.',
-    problem:
-      'Self-directed learners frequently switch between video playlists, notes, practice resources and calendars, making it difficult to maintain a clear curriculum and track progress.',
-    solution:
-      'A structured learning workspace with Learn, Library, Practice and Plan destinations, backed by Firebase Authentication and Cloud Firestore.',
-    contribution:
-      'Built and iterated on the full-stack learning workspace, including resource import, course organization, learning progress, study planning, and the authentication and data integration.',
-    implementation: [
-      'React 19 and TypeScript frontend with Vite 7, Tailwind CSS v4, TanStack Query, Zustand and Workbox PWA.',
-      'Express 5 server verifies Firebase ID tokens and proxies YouTube metadata when configured; manual links remain supported.',
-      'Firebase Authentication and Cloud Firestore support account-scoped learning data.',
-      'Structured courses, notes and resources organized alongside active recall, practice tracking, mistake logging and study planning.',
-    ],
-    challenges: [
-      'Organizing individual videos and playlists into useful learning sequences rather than an undifferentiated list.',
-      'Keeping progress, practice, notes and plans consistent across a learner’s workspace.',
-      'Preserving clear beta limitations and fallback behavior when optional integrations are unavailable.',
-    ],
-    outcomes: [
-      'Public live beta and source repository available; ongoing stabilization and iterative product development.',
-    ],
-    verification:
-      'Source and documented architecture are available in the StudyOS repository. Currio is a live beta; no user adoption, learning-outcome metrics or completed production readiness are claimed.',
-    tech: ['React 19', 'TypeScript', 'Express 5', 'Firebase Firestore', 'Firebase Auth', 'Vite 7', 'Tailwind CSS v4', 'Workbox PWA', 'YouTube Data API'],
-    live: 'https://currio.ai.studio/',
-    github: 'https://github.com/Ritesh7009/StudyOS',
-    architecture: {
-      caption: 'Currio resource import, authentication, course views and learner data.',
-      nodes: [
-        { id: 'ui', label: 'React PWA', sublabel: 'Learn · Practice · Plan', tone: 'yellow' },
-        { id: 'api', label: 'Express 5', sublabel: 'Token verification', tone: 'blue' },
-        { id: 'yt', label: 'YouTube API', sublabel: 'Metadata (optional)', tone: 'red' },
-        { id: 'auth', label: 'Firebase Auth', sublabel: 'Account identity', tone: 'paper' },
-        { id: 'db', label: 'Cloud Firestore', sublabel: 'Learner data', tone: 'ink' },
-      ],
-      edges: [
-        { from: 'ui', to: 'api', label: 'ID token' },
-        { from: 'api', to: 'yt', label: 'Metadata' },
-        { from: 'ui', to: 'auth', label: 'Sign-in' },
-        { from: 'ui', to: 'db', label: 'Account data' },
-      ],
-    },
-  },
-  {
-    id: 'netawatch',
-    num: '04',
-    title: 'NetaWatch',
-    subtitle: 'Tracking India’s Lok Sabha MPs',
-    kind: 'Civic Intelligence Observatory · Live',
-    status: 'Live deployment',
-    featured: true,
-    desc: 'Civic intelligence observatory tracking India’s 543 Lok Sabha MPs across financial disclosures, judicial records, parliamentary attendance, and constituency GIS data.',
-    overview:
-      'NetaWatch consolidates fragmented parliamentary filings, election affidavits, attendance records, and constituency geometry into a searchable public evidence dashboard covering all 543 Lok Sabha MPs.',
-    problem:
-      'Public parliamentary attendance, election affidavits, and constituency records live across fragmented filings that are hard for citizens to compare.',
-    solution:
-      'An interactive multi-tab dossier dashboard with constituency GIS maps, structured comparison views, an Express.js API gateway with rate limiting, and ARIA-anchored WebMCP navigation hooks.',
-    contribution:
-      'Built the interactive frontend modules, Express API gateway with rate limiting, D3/TopoJSON constituency visualizations, and ARIA-anchored WebMCP navigation hooks.',
-    implementation: [
-      '543 Lok Sabha MP dossiers spanning financial disclosures, judicial ledgers, attendance, and dynasty radar.',
-      'D3 and TopoJSON constituency vector maps paired with Recharts financial comparisons.',
-      'Express.js backend gateway with express-rate-limit protection.',
-      'ARIA-anchored tab and selection contracts exposing structured deck navigation for WebMCP agents.',
-    ],
-    challenges: [
-      'Structuring multi-tab dossier state with explicit ARIA tab/selection contracts so WebMCP browser agents can navigate reliably.',
-      'Rendering 543-constituency vector maps and comparative financial ledgers without layout jank.',
-    ],
-    outcomes: [
-      'Live civic intelligence deployment serving public constituency and parliamentary comparison views.',
-    ],
-    verification:
-      'Live deployment verified at netawatch.ai.studio with public source code on GitHub. All 543 Lok Sabha constituencies are represented in the dataset structure; no external user-count metrics are claimed.',
-    tech: [
-      'React 19',
-      'TypeScript',
-      'Vite 6',
-      'Tailwind CSS',
-      'Express.js',
-      'D3',
-      'TopoJSON',
-      'Recharts',
-      'GSAP',
-      'WebMCP',
-    ],
-    screenshot: '/projects/netawatch.webp',
-    screenshotAlt: 'NetaWatch live parliamentary evidence dashboard showing MP search and audit cards',
-    live: 'https://netawatch.ai.studio/',
-    github: 'https://github.com/Ritesh7009/netawatch',
-    architecture: {
-      caption: 'Civic dossier rendering, rate-limited API gateway, and WebMCP navigation contracts.',
-      nodes: [
-        { id: 'ui', label: 'React 19 + D3', sublabel: 'TopoJSON · Recharts', tone: 'yellow' },
-        { id: 'mcp', label: 'ARIA / WebMCP', sublabel: 'Structured Nav', tone: 'red' },
-        { id: 'gw', label: 'Express Gateway', sublabel: 'Rate Limited', tone: 'blue' },
-        { id: 'data', label: 'MP Dossiers', sublabel: '543 Constituencies', tone: 'ink' },
-      ],
-      edges: [
-        { from: 'ui', to: 'mcp', label: 'Contracts' },
-        { from: 'ui', to: 'gw', label: 'HTTPS' },
-        { from: 'gw', to: 'data', label: 'Query' },
       ],
     },
   },
