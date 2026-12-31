@@ -132,10 +132,9 @@ export default function Work({
     >
       <div className="frame">
         <Eyebrow>Selected work</Eyebrow>
-        <RollingHeadline lines={['Built in public,', 'tested in reality.']} />
+        <RollingHeadline lines={['Selected systems,', 'from idea to live.']} />
         <p className="intro">
-          Six production-minded systems covering agricultural intelligence, real-time queues, civic
-          data, developer tooling, and commerce.
+          Four live sites and demos, a private developer-tooling project, and a UI/UX design concept across agriculture, civic data, and commerce.
         </p>
 
         <div className="work-list">

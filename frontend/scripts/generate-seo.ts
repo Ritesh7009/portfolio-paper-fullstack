@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PROJECTS, SITE_ORIGIN, type Project } from '../src/data/content.ts';
+import { renderCvHtml } from '../../backend/src/cv.ts';
 
 const DIST_DIR = join(process.cwd(), 'dist');
 
@@ -145,6 +146,10 @@ PROJECTS.forEach((p, i) => {
   writeFileSync(join(dir, 'index.html'), renderProjectPage(p, prev, next), 'utf8');
   urls.push(`${SITE_ORIGIN}/projects/${p.id}/`);
 });
+
+// Preserve the recruiter CV route on static hosting without starting the API.
+mkdirSync(join(DIST_DIR, 'api', 'cv'), { recursive: true });
+writeFileSync(join(DIST_DIR, 'api', 'cv', 'index.html'), renderCvHtml(), 'utf8');
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

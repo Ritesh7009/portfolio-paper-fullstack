@@ -37,6 +37,9 @@ async function getJson<T>(path: string): Promise<T> {
 
 /** Load live content from the API; fall back cleanly to the bundled copy if offline. */
 export async function loadSiteData(): Promise<SiteData> {
+  // A split static deployment already contains the complete versioned content.
+  // Do not wake the API just to render a recruiter's first visit.
+  if (API_BASE) return { projects: PROJECTS, drawers: SKILL_DRAWERS, experience: EXPERIENCE, achievements: ACHIEVEMENTS, fromApi: false };
   try {
     const [projects, drawers, experience, achievements] = await Promise.all([
       getJson<Project[]>('/api/projects'),

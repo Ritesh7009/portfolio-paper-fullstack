@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, EXPERIENCE, PROFILE, PROJECTS, SKILL_DRAWERS } from './data.js';
+import { ACHIEVEMENTS, EXPERIENCE, PROFILE, PROJECTS, SITE_ORIGIN, SKILL_DRAWERS } from './data.js';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -78,7 +78,7 @@ export function renderCvHtml(): string {
   <h1>Ritesh <span class="red">Choubey</span></h1>
   <p class="role">${esc(PROFILE.role)} · B.Tech CSE (IoT)</p>
   <p class="contact">${esc(PROFILE.email)} · ${esc(PROFILE.base)}<br />
-  LinkedIn: ${esc(PROFILE.linkedin)}<br />GitHub: ${esc(PROFILE.github)}</p>
+  LinkedIn: ${esc(PROFILE.linkedin)}<br />GitHub: ${esc(PROFILE.github)}<br />Portfolio: ${esc(SITE_ORIGIN)}</p>
 
   <h2>Summary</h2>
   <p>${esc(PROFILE.heroIntro)} Studying Computer Science (IoT) at ${esc(PROFILE.institute)} (expected graduation ${esc(PROFILE.graduation)}).</p>

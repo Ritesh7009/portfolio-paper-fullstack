@@ -1,4 +1,5 @@
 const ITEMS = [
+  'Learning Python & FastAPI',
   'Java 21',
   'Spring Boot',
   'PostgreSQL',
@@ -8,7 +9,6 @@ const ITEMS = [
   'TypeScript',
   'React',
   'Docker',
-  'Learning Python & FastAPI',
 ];
 
 export default function Marquee() {

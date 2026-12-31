@@ -289,7 +289,7 @@ export default function Hero({
           animate={{ y: 0 }}
           transition={{ duration: 0.24 }}
         >
-          <span className="pill">Backend · Java · Spring Boot · PostgreSQL</span>
+          <span className="pill">Backend · Python + FastAPI (learning) · PostgreSQL</span>
           <span className="right-meta">{`Bhopal, India · Class of ${PROFILE.graduation}`}</span>
         </motion.div>
 

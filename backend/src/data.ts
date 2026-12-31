@@ -106,14 +106,14 @@ export interface Achievement {
   evidenceUrl?: string;
 }
 
-export const SITE_ORIGIN = (process.env.SITE_URL?.trim() || 'https://ritesh.ai.studio').replace(/\/+$/, '');
+export const SITE_ORIGIN = (process.env.SITE_URL?.trim() || 'https://ritesh.dev').replace(/\/+$/, '');
 
 export const PROFILE = {
   name: 'Ritesh Choubey',
   fullName: 'Ritesh Kumar Choubey',
   role: 'Backend Developer',
   heroIntro:
-    'Backend developer building reliable APIs, real-time systems and practical digital products. Currently expanding into Python and FastAPI.',
+    'Backend developer building reliable APIs, real-time systems and practical digital products. My current backend learning track is Python and FastAPI.',
   email: '7009allthings@gmail.com',
   linkedin: 'https://www.linkedin.com/in/riteshkumarchoubey/',
   github: 'https://github.com/Ritesh7009',
@@ -163,39 +163,38 @@ export const PROJECTS: Project[] = [
     featured: true,
     desc: 'Voice-first multilingual agricultural market intelligence platform enabling Indian farmers to query official APMC mandi prices in Hindi, Punjabi, and English.',
     overview:
-      'MandiSaathi bridges official Agmarknet mandi price data and farmers who prefer spoken queries in regional languages. It pairs a Java 21 + Spring Boot 3 backend with PostgreSQL storage, Gnani AI speech pipelines, and an offline-capable PWA frontend.',
+      'MandiSaathi bridges official Agmarknet mandi price data and farmers who prefer spoken queries in regional languages. Its active production runtime uses TypeScript on Node.js and Express with PostgreSQL 16, versioned Drizzle SQL migrations, Gnani AI speech pipelines, and an offline-capable React PWA. The earlier Java/Spring Boot implementation is retained as legacy code.',
     problem:
       'Smallholder farmers face language barriers on text-heavy government portals and lose margin to inter-mandi price dispersion without timely local rate comparisons.',
     solution:
       'A voice-first web app backed by scheduled Agmarknet delta ingestion, district-aware market resolution, same-date cross-mandi comparison, and offline IndexedDB caching for low-connectivity rural regions.',
     contribution:
-      'Built the Spring Boot backend, Agmarknet ingestion scheduler, Gnani speech integration, district-aware market resolution, grievance intake flow, and PWA offline caching.',
+      'Built the agricultural data ingestion, Gnani speech integration, market resolution, grievance intake and PWA offline caching. The active backend uses Node.js/Express; the earlier Spring Boot implementation is retained for historical reference.',
     implementation: [
-      'Gnani Prisma STT and Timbre TTS voice pipeline supporting Hindi, Punjabi, and Indian English.',
-      'Nightly delta ingestion scheduler pulling from data.gov.in Agmarknet feeds with Flyway V1–V6 PostgreSQL migrations.',
-      'Semaphore-bounded upstream speech calls with explicit timeouts and HTTP 429 retry backoff.',
-      'Same-date cross-mandi arbitrage guard to prevent misleading stale price comparisons.',
-      'Service Worker allowlists paired with IndexedDB caching and a grievance tracking workflow (MS-2026).',
+      'Gnani STT/TTS voice pipeline with recorded audio, text fallback, and explicit language coverage.',
+      'Scheduled official Agmarknet ingestion from data.gov.in with versioned Drizzle SQL migrations for PostgreSQL.',
+      'Real recorded audio with cancellation, microphone testing, and text fallback.',
+      'Comparable mandi prices require matching dates, varieties, units and provenance; absent live data is disclosed.',
+      'IndexedDB caching for verified data and a durable PostgreSQL grievance tracking workflow.',
     ],
     challenges: [
       'Preventing silent market substitution when a spoken district query maps to only one reporting APMC yard.',
-      'Bounding concurrent upstream voice STT/TTS calls with semaphore permits, timeouts, and 429 retry backoff.',
+      'Handling missing upstream speech or market data without inventing transcripts or prices.',
       'Keeping public price lookup functional on unstable rural connections via Service Worker allowlists and IndexedDB.',
     ],
     outcomes: [
-      'Deployed live web application with an offline PWA shell and synthetic audio sandbox fallback for local development.',
+      'Live web application with verified-data offline caching and explicit unavailable-data states.',
     ],
     verification:
-      'Live deployment verified at mandisaathi.ai.studio. Local development uses a synthetic audio sandbox fallback when upstream Gnani AI credentials are not configured; no synthetic latency or accuracy metrics are claimed.',
+      'Live deployment at mandisaathi.ai.studio; the public repository documents the active TypeScript runtime and archived Spring Boot implementation. No latency or accuracy metrics are claimed.',
     tech: [
-      'Java 21',
-      'Spring Boot 3',
+      'Node.js 22',
+      'Express.js',
       'PostgreSQL 16',
-      'Flyway',
+      'Drizzle ORM',
       'React 19',
       'TypeScript',
       'Tailwind CSS',
-      'TanStack Query',
       'PWA / IndexedDB',
       'Gnani AI',
       'Docker',
@@ -208,16 +207,16 @@ export const PROJECTS: Project[] = [
       caption: 'Voice query, ingestion, and offline caching flow across MandiSaathi.',
       nodes: [
         { id: 'pwa', label: 'React 19 PWA', sublabel: 'IndexedDB · SW', tone: 'yellow' },
-        { id: 'api', label: 'Spring Boot 3', sublabel: 'Java 21 REST API', tone: 'blue' },
+        { id: 'api', label: 'Node.js / Express', sublabel: 'TypeScript REST API', tone: 'blue' },
         { id: 'gnani', label: 'Gnani AI', sublabel: 'STT / TTS · Bounded', tone: 'red' },
-        { id: 'db', label: 'PostgreSQL 16', sublabel: 'Flyway V1–V6', tone: 'ink' },
-        { id: 'ag', label: 'Agmarknet Feed', sublabel: 'Nightly Delta Sync', tone: 'paper' },
+        { id: 'db', label: 'PostgreSQL 16', sublabel: 'Drizzle migrations', tone: 'ink' },
+        { id: 'ag', label: 'Agmarknet Feed', sublabel: 'Scheduled ingestion', tone: 'paper' },
       ],
       edges: [
         { from: 'pwa', to: 'api', label: 'Audio / JSON' },
         { from: 'api', to: 'gnani', label: 'STT / TTS' },
         { from: 'api', to: 'db', label: 'SQL' },
-        { from: 'ag', to: 'db', label: 'Scheduled' },
+        { from: 'ag', to: 'api', label: 'Scheduled' },
       ],
     },
   },
@@ -500,13 +499,22 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
     summary: 'Core backend, web, and query languages — plus Python as a current learning focus.',
     skills: [
       {
+        id: 'python',
+        name: 'Python',
+        category: 'Languages',
+        status: 'learning',
+        usage: 'Currently exploring Python for backend services, scripting, and AI-powered backend workflows.',
+        experience: 'Learning in progress — no completed production projects claimed yet.',
+        projects: ['Current learning focus'],
+      },
+      {
         id: 'java',
         name: 'Java',
         category: 'Languages',
         status: 'used',
-        usage: 'Primary backend language (Java 21) powering domain services, ingestion jobs, and data structures.',
+        usage: 'Java 21 experience in Spring Boot domain services and data structures.',
         experience: 'Core language across academic coursework and shipped Spring Boot backend systems.',
-        projects: ['MandiSaathi', 'KisanSarthi'],
+        projects: ['MandiSaathi (legacy backend)', 'KisanSarthi'],
       },
       {
         id: 'typescript',
@@ -535,15 +543,6 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
         experience: 'Applied across PostgreSQL and SQLite backed applications.',
         projects: ['MandiSaathi', 'KisanSarthi', 'Portfolio'],
       },
-      {
-        id: 'python',
-        name: 'Python',
-        category: 'Languages',
-        status: 'learning',
-        usage: 'Currently exploring Python for backend services, scripting, and AI-powered backend workflows.',
-        experience: 'Learning in progress — no completed production projects claimed yet.',
-        projects: ['Current learning focus'],
-      },
     ],
   },
   {
@@ -552,13 +551,22 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
     summary: 'REST APIs, real-time WebSocket services, and auth workflows.',
     skills: [
       {
+        id: 'fastapi',
+        name: 'FastAPI',
+        category: 'Backend',
+        status: 'learning',
+        usage: 'Currently learning FastAPI for building typed Python REST APIs and async AI service endpoints.',
+        experience: 'Learning in progress — expanding beyond Java and Node.js.',
+        projects: ['Current learning focus'],
+      },
+      {
         id: 'spring-boot',
         name: 'Spring Boot',
         category: 'Backend',
         status: 'used',
         usage: 'Production REST APIs, scheduled ingestion, Spring Security, and JPA persistence in Java 21.',
-        experience: 'Primary backend framework across agricultural and procurement platforms.',
-        projects: ['MandiSaathi', 'KisanSarthi'],
+        experience: 'Built experience in KisanSarthi and the legacy MandiSaathi implementation.',
+        projects: ['MandiSaathi (legacy backend)', 'KisanSarthi'],
       },
       {
         id: 'nodejs',
@@ -567,7 +575,7 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
         status: 'used',
         usage: 'Backend runtime for this portfolio API, proxy servers, and 3skill internship services.',
         experience: 'Used in both internship work and deployed full-stack apps.',
-        projects: ['Portfolio', '3skill Internship', 'NetaWatch'],
+        projects: ['MandiSaathi', 'Portfolio', '3skill Internship', 'NetaWatch'],
       },
       {
         id: 'expressjs',
@@ -576,7 +584,7 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
         status: 'used',
         usage: 'REST APIs, rate-limiting middleware, validation, and reverse-proxy gateways.',
         experience: 'Used for API gateways, WebSocket proxies, and contact/leaderboard endpoints.',
-        projects: ['Portfolio', 'NetaWatch', 'KisanSarthi'],
+        projects: ['MandiSaathi', 'Portfolio', 'NetaWatch', 'KisanSarthi'],
       },
       {
         id: 'rest-apis',
@@ -584,7 +592,7 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
         category: 'Backend',
         status: 'used',
         usage: 'Versioned JSON APIs, structured error contracts, input validation, and pagination.',
-        experience: 'Designed and integrated across every full-stack project and internship.',
+        experience: 'Designed and integrated across full-stack projects and internship work.',
         projects: ['MandiSaathi', 'KisanSarthi', '3skill Internship', 'Portfolio'],
       },
       {
@@ -595,15 +603,6 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
         usage: 'Real-time procurement token updates and live queue synchronization.',
         experience: 'Implemented behind an Express WebSocket proxy in KisanSarthi.',
         projects: ['KisanSarthi'],
-      },
-      {
-        id: 'fastapi',
-        name: 'FastAPI',
-        category: 'Backend',
-        status: 'learning',
-        usage: 'Currently learning FastAPI for building typed Python REST APIs and async AI service endpoints.',
-        experience: 'Learning in progress — expanding beyond Java and Node.js.',
-        projects: ['Current learning focus'],
       },
     ],
   },

@@ -59,7 +59,7 @@ export default function About({
               <span ref={hlRef} className={`highlight${drawn ? ' drawn' : ''}`}>
                 backend engineering and reliable APIs.
               </span>
-              {' I build systems with Java 21, Spring Boot, PostgreSQL, and Redis — alongside React and TypeScript frontends — and completed a full-stack internship at 3skill. I am currently learning Python and FastAPI to broaden my backend toolkit.'}
+              {' My current learning track is Python and FastAPI. My prior project experience includes Java 21, Spring Boot, Node.js, PostgreSQL, and Redis, alongside React and TypeScript frontends. I also completed a full-stack internship at 3skill.'}
             </motion.p>
 
             {/* Editorial Experience ledger */}

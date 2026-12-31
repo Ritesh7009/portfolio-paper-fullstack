@@ -42,7 +42,7 @@ const configuredOrigins = (process.env.CORS_ORIGINS ?? '')
   .map((s) => s.trim())
   .filter((s) => s && s !== '*');
 
-const allowedOrigins = configuredOrigins.length > 0 ? configuredOrigins : defaultLocalOrigins;
+const allowedOrigins = configuredOrigins.length > 0 ? configuredOrigins : [SITE_ORIGIN, 'https://www.ritesh.dev', 'https://ritesh.ai.studio', ...defaultLocalOrigins];
 
 app.use(
   cors({

@@ -85,11 +85,11 @@ export default function Contact() {
   return (
     <section id="contact" className="contact section-pad" aria-label="Contact">
       <div className="frame">
-        <Eyebrow>Open for internships</Eyebrow>
+        <Eyebrow>Open for backend internships · 2027</Eyebrow>
         <RollingHeadline lines={["Let's make", 'it real.']} />
         <p className="contact-lede">
           Third-year B.Tech CSE (IoT) student at SATI Vidisha (expected 2028), based in Bhopal,
-          India. Reach out about backend engineering or full-stack product opportunities.
+          India. Seeking 2027 backend engineering internships, with a current learning focus on Python and FastAPI.
         </p>
 
         <div className="contact-grid">

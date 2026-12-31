@@ -1,10 +1,9 @@
 # Ritesh Choubey — Backend Developer Portfolio
 
 Full-stack paper pop-up-book portfolio for **Ritesh Choubey**, focused on backend
-engineering (Java 21, Spring Boot, PostgreSQL, Redis, REST APIs, WebSockets) and
-currently expanding into Python and FastAPI.
+engineering, currently learning Python and FastAPI, with existing experience in Java 21, Spring Boot, Node.js, PostgreSQL, Redis, REST APIs and WebSockets.
 
-Canonical URL: `https://ritesh.ai.studio`
+Canonical URL: `https://ritesh.dev`
 
 ## Highlights
 
@@ -74,7 +73,7 @@ docker compose up --build
 | `GET /api/scores?game=<id>` | Top 10 server-side scores (optional backend endpoint) |
 | `POST /api/scores` | `{ game, name, score }` — validated & rate-limited |
 | `GET /api/pong/scores` / `POST /api/pong/scores` | Backward-compatible Pong endpoints |
-| `GET /robots.txt` / `GET /sitemap.xml` | Dynamically generated using `SITE_URL` (default `https://ritesh.ai.studio`) |
+| `GET /robots.txt` / `GET /sitemap.xml` | Dynamically generated using `SITE_URL` (default `https://ritesh.dev`) |
 
 ## Configuration
 
@@ -82,7 +81,7 @@ Copy `.env.example` to `.env` when configuring persistence or forwarding (no sec
 
 - `PORT` — server port (default `3000`)
 - `NODE_ENV` — `development` or `production`
-- `SITE_URL` — canonical public domain (default `https://ritesh.ai.studio`)
+- `SITE_URL` — canonical public domain (default `https://ritesh.dev`)
 - `DATA_DIR` / `DB_PATH` — persistent directory or explicit SQLite file path (e.g. `/var/data/portfolio.db`)
 - `CORS_ORIGINS` — comma-separated allowed origins when serving frontend separately
 - `CONTACT_WEBHOOK_URL` — optional HTTPS webhook URL to forward each contact submission immediately (recommended on ephemeral free-tier hosts)
