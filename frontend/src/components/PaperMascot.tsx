@@ -35,12 +35,13 @@ export default function PaperMascot({
   });
   const [inHero, setInHero] = useState(true);
   useEffect(() => {
-    const hero = document.getElementById('home');
+    const hero = document.querySelector('#home .cover-layout');
     if (!hero) return;
     const observer = new IntersectionObserver(([entry]) => {
       setInHero(Boolean(entry?.isIntersecting));
       if (entry?.isIntersecting) setMenuOpen(false);
-    });
+    // Observe the content above the footer edge, excluding the fixed header.
+    }, { rootMargin: '-58px 0px 0px' });
     observer.observe(hero);
     return () => observer.disconnect();
   }, []);
@@ -52,8 +53,6 @@ export default function PaperMascot({
 
   useEffect(() => {
     if (hidden || inHero || suppressed || reduce) return;
-    const mq = window.matchMedia('(pointer: fine) and (min-width: 1024px)');
-    if (!mq.matches) return;
 
     const onMove = (e: PointerEvent) => {
       const el = bodyRef.current;
@@ -65,8 +64,12 @@ export default function PaperMascot({
       const clamp = Math.min(1, dist / 200);
       setPupil({ x: (dx / dist) * 2.6 * clamp, y: (dy / dist) * 2.2 * clamp });
     };
+    window.addEventListener('pointerdown', onMove, { passive: true });
     window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
+    return () => {
+      window.removeEventListener('pointerdown', onMove);
+      window.removeEventListener('pointermove', onMove);
+    };
   }, [hidden, inHero, suppressed, reduce]);
 
   useEffect(() => {
@@ -151,7 +154,7 @@ export default function PaperMascot({
         aria-label="Nib the paper mascot — click for quick actions"
         aria-expanded={menuOpen}
         data-cursor="Hi!"
-        drag={!reduce}
+        drag={!reduce && window.matchMedia('(pointer: fine)').matches}
         dragSnapToOrigin
         dragElastic={0.35}
         whileHover={reduce ? undefined : { scale: 1.08, rotate: -4 }}

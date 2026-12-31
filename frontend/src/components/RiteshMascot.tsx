@@ -98,7 +98,7 @@ export function Mascot(props: MascotProps) {
   const [reaction, setReaction] = useState<Reaction | null>(null)
 
   useEffect(() => {
-    if (reduce || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    if (reduce) {
       return
     }
 
@@ -115,7 +115,7 @@ export function Mascot(props: MascotProps) {
       const dx = pointer.x - (box.left + box.width / 2)
       const dy = pointer.y - (box.top + box.height / 2)
 
-      if (Math.hypot(dx, dy) < DEAD_ZONE) {
+      if (Math.hypot(dx, dy) < Math.min(DEAD_ZONE, box.width * .14)) {
         sector = -1
         setDirection('center')
         return
@@ -132,6 +132,8 @@ export function Mascot(props: MascotProps) {
     }
 
     const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return
+      window.clearTimeout(recenter)
       pointer = { x: event.clientX, y: event.clientY }
       aim()
     }
@@ -141,12 +143,37 @@ export function Mascot(props: MascotProps) {
       sector = -1
       setDirection('center')
     }
-    document.addEventListener('pointerleave', reset)
+    // Passive touch events keep tracking after the browser takes over a scroll.
+    let recenter = 0
+    const followTouch = (event: TouchEvent) => {
+      const touch = event.touches[0]
+      if (!touch) return
+      window.clearTimeout(recenter)
+      pointer = { x: touch.clientX, y: touch.clientY }
+      aim()
+    }
+    const release = () => {
+      window.clearTimeout(recenter)
+      recenter = window.setTimeout(reset, 750)
+    }
+    const leave = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') reset()
+    }
+    window.addEventListener('touchstart', followTouch, { passive: true })
+    window.addEventListener('touchmove', followTouch, { passive: true })
+    window.addEventListener('touchend', release)
+    window.addEventListener('touchcancel', release)
+    document.addEventListener('pointerleave', leave)
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('scroll', aim, { passive: true })
 
     return () => {
-      document.removeEventListener('pointerleave', reset)
+      window.clearTimeout(recenter)
+      window.removeEventListener('touchstart', followTouch)
+      window.removeEventListener('touchmove', followTouch)
+      window.removeEventListener('touchend', release)
+      window.removeEventListener('touchcancel', release)
+      document.removeEventListener('pointerleave', leave)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('scroll', aim)
     }

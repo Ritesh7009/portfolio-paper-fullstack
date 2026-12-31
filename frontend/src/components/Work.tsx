@@ -1,4 +1,4 @@
-import { AnimatePresence, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
 import type { Project } from '../data/content';
 import CaseSheet, { ProjectVisual } from './CaseSheet';
@@ -46,13 +46,17 @@ export default function Work({ projects, onOpenProject, motionOff }: WorkProps) 
     );
   }
 
+  const reveal = !systemReduce && !motionOff && window.matchMedia('(max-width: 800px), (pointer: coarse)').matches
+    ? { initial: { y: 22, opacity: .65 }, whileInView: { y: 0, opacity: 1 },
+        viewport: { once: true }, transition: { duration: .42 } }
+    : {};
   return (
     <section id="work" className="work section-pad" aria-label="Selected work">
       <div className="frame">
         <Eyebrow>Selected work</Eyebrow>
         <div className="featured-stack">
           {featured.map((project) => (
-            <article className="feature-sheet" key={project.id}>
+            <motion.article {...reveal} className="feature-sheet" key={project.id}>
               <div>
                 <p className="byline">{project.status}</p>
                 <h2>{titleLink(project)}</h2>
@@ -61,7 +65,7 @@ export default function Work({ projects, onOpenProject, motionOff }: WorkProps) 
                 <a className="ink-link" href={`/projects/${project.id}/`}>Read case study →</a>
               </div>
               {preview(project)}
-            </article>
+            </motion.article>
           ))}
         </div>
         {additional.length > 0 && (
@@ -69,11 +73,11 @@ export default function Work({ projects, onOpenProject, motionOff }: WorkProps) 
             <h2 className="more-title">More projects</h2>
             <div className="project-gallery" data-animated={!systemReduce && !motionOff}>
               {additional.map(project => (
-                <article key={project.id} className="project-row">
+                <motion.article {...reveal} key={project.id} className="project-row">
                   <h3>{titleLink(project)}</h3>
                   <p>{project.subtitle}</p>
                   {preview(project)}
-                </article>
+                </motion.article>
               ))}
             </div>
           </>
