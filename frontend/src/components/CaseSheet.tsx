@@ -18,71 +18,17 @@ export function ProjectVisual({ project, compact = false }: { project: Project; 
     );
   }
 
-  if (project.id === 'reposentry-ai') {
-    const stages = project.architecture.nodes;
+  if (project.id === 'currio') {
     return (
-      <div
-        className="designed-plate plate-reposentry"
-        role="img"
-        aria-label={`${project.title} — ${project.status}. Pipeline: ${stages.map((s) => s.label).join(' → ')}`}
-      >
+      <div className="designed-plate plate-currio" role="img"
+        aria-label="Currio live beta — learning workflow: collect resources, learn, practice and plan">
         <div className="dp-header">
-          <span className="dp-kicker">GitLab CI Pipeline</span>
-          <span className="plate-tag dp-tag-ink">{project.status}</span>
-        </div>
-        <div className="dp-pipeline" aria-hidden="true">
-          {stages.map((node, i) => (
-            <div key={node.id} className="dp-stage-wrap">
-              <div className={`dp-node tone-${node.tone}`}>
-                <span className="dp-node-idx">{`0${i + 1}`}</span>
-                <strong>{node.label}</strong>
-                <span>{node.sublabel}</span>
-              </div>
-              {i < stages.length - 1 && <span className="dp-arrow">→</span>}
-            </div>
-          ))}
-        </div>
-        <div className="dp-footer">
-          <span>{project.tech.join(' · ')}</span>
-          <span className="dp-loop">↺ Feedback to MR</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (project.id === 'shopaura') {
-    const screens = project.architecture.nodes;
-    return (
-      <div
-        className="designed-plate plate-shopaura"
-        role="img"
-        aria-label={`${project.title} — ${project.status}. Flow: ${screens.map((s) => s.label).join(' → ')}`}
-      >
-        <div className="dp-header">
-          <span className="dp-kicker">Figma Mobile UI Spec</span>
+          <span className="dp-kicker">Personal learning workspace</span>
           <span className="plate-tag">{project.status}</span>
         </div>
-        <div className="dp-phones" aria-hidden="true">
-          {screens.map((node, i) => (
-            <div key={node.id} className="dp-phone-card">
-              <div className="dp-phone-top">
-                <span className="dp-phone-dot" />
-                <span>{`0${i + 1}`}</span>
-              </div>
-              <div className={`dp-phone-body screen-${i}`}>
-                <div className="dp-wire-block" />
-                <div className="dp-wire-line w-full" />
-                <div className="dp-wire-line w-short" />
-              </div>
-              <div className="dp-phone-foot">
-                <strong>{node.label}</strong>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="dp-footer">
-          <span>{project.tech.join(' · ')}</span>
-          <span className="dp-loop">Concept Flow</span>
+        <div className="currio-plate-title"><strong>Currio</strong></div>
+        <div className="currio-plate-flow" aria-hidden="true">
+          {['Collect', 'Learn', 'Practice', 'Plan'].map((label) => <span key={label}>{label}</span>)}
         </div>
       </div>
     );

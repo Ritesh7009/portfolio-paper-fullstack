@@ -222,71 +222,8 @@ export const PROJECTS: Project[] = [
     },
   },
   {
-    id: 'netawatch',
-    num: '02',
-    title: 'NetaWatch',
-    subtitle: 'Tracking India’s Lok Sabha MPs',
-    kind: 'Civic Intelligence Observatory · Live',
-    status: 'Live deployment',
-    featured: true,
-    desc: 'Civic intelligence observatory tracking India’s 543 Lok Sabha MPs across financial disclosures, judicial records, parliamentary attendance, and constituency GIS data.',
-    overview:
-      'NetaWatch consolidates fragmented parliamentary filings, election affidavits, attendance records, and constituency geometry into a searchable public evidence dashboard covering all 543 Lok Sabha MPs.',
-    problem:
-      'Public parliamentary attendance, election affidavits, and constituency records live across fragmented filings that are hard for citizens to compare.',
-    solution:
-      'An interactive multi-tab dossier dashboard with constituency GIS maps, structured comparison views, an Express.js API gateway with rate limiting, and ARIA-anchored WebMCP navigation hooks.',
-    contribution:
-      'Built the interactive frontend modules, Express API gateway with rate limiting, D3/TopoJSON constituency visualizations, and ARIA-anchored WebMCP navigation hooks.',
-    implementation: [
-      '543 Lok Sabha MP dossiers spanning financial disclosures, judicial ledgers, attendance, and dynasty radar.',
-      'D3 and TopoJSON constituency vector maps paired with Recharts financial comparisons.',
-      'Express.js backend gateway with express-rate-limit protection.',
-      'ARIA-anchored tab and selection contracts exposing structured deck navigation for WebMCP agents.',
-    ],
-    challenges: [
-      'Structuring multi-tab dossier state with explicit ARIA tab/selection contracts so WebMCP browser agents can navigate reliably.',
-      'Rendering 543-constituency vector maps and comparative financial ledgers without layout jank.',
-    ],
-    outcomes: [
-      'Live civic intelligence deployment serving public constituency and parliamentary comparison views.',
-    ],
-    verification:
-      'Live deployment verified at netawatch.ai.studio with public source code on GitHub. All 543 Lok Sabha constituencies are represented in the dataset structure; no external user-count metrics are claimed.',
-    tech: [
-      'React 19',
-      'TypeScript',
-      'Vite 6',
-      'Tailwind CSS',
-      'Express.js',
-      'D3',
-      'TopoJSON',
-      'Recharts',
-      'GSAP',
-      'WebMCP',
-    ],
-    screenshot: '/projects/netawatch.webp',
-    screenshotAlt: 'NetaWatch live parliamentary evidence dashboard showing MP search and audit cards',
-    live: 'https://netawatch.ai.studio/',
-    github: 'https://github.com/Ritesh7009/netawatch',
-    architecture: {
-      caption: 'Civic dossier rendering, rate-limited API gateway, and WebMCP navigation contracts.',
-      nodes: [
-        { id: 'ui', label: 'React 19 + D3', sublabel: 'TopoJSON · Recharts', tone: 'yellow' },
-        { id: 'mcp', label: 'ARIA / WebMCP', sublabel: 'Structured Nav', tone: 'red' },
-        { id: 'gw', label: 'Express Gateway', sublabel: 'Rate Limited', tone: 'blue' },
-        { id: 'data', label: 'MP Dossiers', sublabel: '543 Constituencies', tone: 'ink' },
-      ],
-      edges: [
-        { from: 'ui', to: 'mcp', label: 'Contracts' },
-        { from: 'ui', to: 'gw', label: 'HTTPS' },
-        { from: 'gw', to: 'data', label: 'Query' },
-      ],
-    },
-  },
-  {
     id: 'kisansarthi',
-    num: '03',
+    num: '02',
     title: 'KisanSarthi',
     subtitle: 'Real-time mandi queues',
     kind: 'APMC Procurement Platform · SIH 2026',
@@ -353,50 +290,118 @@ export const PROJECTS: Project[] = [
     },
   },
   {
-    id: 'reposentry-ai',
-    num: '04',
-    title: 'RepoSentry AI',
-    subtitle: 'Code review in GitLab CI',
-    kind: 'Developer Tooling · Static Analysis',
-    status: 'Private repository',
+    id: 'currio',
+    num: '03',
+    title: 'Currio',
+    subtitle: 'Structured self-paced learning',
+    kind: 'Learning Workspace',
+    status: 'Live beta',
     featured: true,
-    desc: 'Developer tooling project combining automated code analysis, static analysis integration, and AI-assisted remediation suggestions inside GitLab workflows.',
+    desc: 'Personal learning workspace that organizes YouTube playlists, videos, articles and notes into courses with active recall, practice tracking and study planning.',
     overview:
-      'RepoSentry AI connects automated static code analysis directly into GitLab CI merge-request pipelines so teams receive structured, finding-grounded remediation feedback without leaving their review workflow.',
+      'Currio brings scattered educational resources into a single learner-owned workspace. Learners can organize courses, track progress, review mistakes, manage notes and plan study sessions.',
     problem:
-      'Reviewing pull/merge requests manually often misses recurring static-analysis issues or slows down developer remediation.',
+      'Self-directed learners frequently switch between video playlists, notes, practice resources and calendars, making it difficult to maintain a clear curriculum and track progress.',
     solution:
-      'An automated CI inspection pipeline that runs static checks inside GitLab stages and attaches structured AI-assisted remediation hints grounded in each flagged finding.',
+      'A structured learning workspace with Learn, Library, Practice and Plan destinations, backed by Firebase Authentication and Cloud Firestore.',
     contribution:
-      'Built the automated code inspection pipeline connecting static analysis checks with structured remediation feedback in GitLab CI.',
+      'Built and iterated on the full-stack learning workspace, including resource import, course organization, learning progress, study planning, and the authentication and data integration.',
     implementation: [
-      'GitLab CI pipeline stage executing automated static code analysis on merge requests.',
-      'Finding normalization layer transforming tool diagnostics into structured remediation context.',
-      'AI-assisted remediation suggestions grounded in flagged static-analysis findings.',
+      'React 19 and TypeScript frontend with Vite 7, Tailwind CSS v4, TanStack Query, Zustand and Workbox PWA.',
+      'Express 5 server verifies Firebase ID tokens and proxies YouTube metadata when configured; manual links remain supported.',
+      'Firebase Authentication and Cloud Firestore support account-scoped learning data.',
+      'Structured courses, notes and resources organized alongside active recall, practice tracking, mistake logging and study planning.',
     ],
     challenges: [
-      'Surfacing actionable remediation hints directly from static analysis findings without drowning developers in noise.',
-      'Integrating analysis checks cleanly into automated GitLab workflow stages.',
+      'Organizing individual videos and playlists into useful learning sequences rather than an undifferentiated list.',
+      'Keeping progress, practice, notes and plans consistent across a learner’s workspace.',
+      'Preserving clear beta limitations and fallback behavior when optional integrations are unavailable.',
     ],
     outcomes: [
-      'Repository and live deployment are private/unlinked; architectural summary provided.',
+      'Public live beta and source repository available; ongoing stabilization and iterative product development.',
     ],
     verification:
-      'Private repository with no public live URL or public test report. Case study intentionally excludes screenshots, benchmark numbers, and repository links.',
-    tech: ['Developer Tooling', 'Static Analysis', 'AI Remediation', 'GitLab CI'],
+      'Source and documented architecture are available in the StudyOS repository. Currio is a live beta; no user adoption, learning-outcome metrics or completed production readiness are claimed.',
+    tech: ['React 19', 'TypeScript', 'Express 5', 'Firebase Firestore', 'Firebase Auth', 'Vite 7', 'Tailwind CSS v4', 'Workbox PWA', 'YouTube Data API'],
+    live: 'https://currio.ai.studio/',
+    github: 'https://github.com/Ritesh7009/StudyOS',
     architecture: {
-      caption: 'Automated static-analysis and remediation feedback loop in GitLab CI.',
+      caption: 'Currio resource import, authentication, course views and learner data.',
       nodes: [
-        { id: 'mr', label: 'GitLab MR', sublabel: 'Push / Diff Event', tone: 'paper' },
-        { id: 'ci', label: 'GitLab CI Stage', sublabel: 'Pipeline Runner', tone: 'blue' },
-        { id: 'sa', label: 'Static Analysis', sublabel: 'Rule Diagnostics', tone: 'ink' },
-        { id: 'ai', label: 'AI Remediation', sublabel: 'Grounded Hints', tone: 'red' },
+        { id: 'ui', label: 'React PWA', sublabel: 'Learn · Practice · Plan', tone: 'yellow' },
+        { id: 'api', label: 'Express 5', sublabel: 'Token verification', tone: 'blue' },
+        { id: 'yt', label: 'YouTube API', sublabel: 'Metadata (optional)', tone: 'red' },
+        { id: 'auth', label: 'Firebase Auth', sublabel: 'Account identity', tone: 'paper' },
+        { id: 'db', label: 'Cloud Firestore', sublabel: 'Learner data', tone: 'ink' },
       ],
       edges: [
-        { from: 'mr', to: 'ci', label: 'Trigger' },
-        { from: 'ci', to: 'sa', label: 'Scan' },
-        { from: 'sa', to: 'ai', label: 'Findings' },
-        { from: 'ai', to: 'mr', label: 'Feedback' },
+        { from: 'ui', to: 'api', label: 'ID token' },
+        { from: 'api', to: 'yt', label: 'Metadata' },
+        { from: 'ui', to: 'auth', label: 'Sign-in' },
+        { from: 'ui', to: 'db', label: 'Account data' },
+      ],
+    },
+  },
+  {
+    id: 'netawatch',
+    num: '04',
+    title: 'NetaWatch',
+    subtitle: 'Tracking India’s Lok Sabha MPs',
+    kind: 'Civic Intelligence Observatory · Live',
+    status: 'Live deployment',
+    featured: true,
+    desc: 'Civic intelligence observatory tracking India’s 543 Lok Sabha MPs across financial disclosures, judicial records, parliamentary attendance, and constituency GIS data.',
+    overview:
+      'NetaWatch consolidates fragmented parliamentary filings, election affidavits, attendance records, and constituency geometry into a searchable public evidence dashboard covering all 543 Lok Sabha MPs.',
+    problem:
+      'Public parliamentary attendance, election affidavits, and constituency records live across fragmented filings that are hard for citizens to compare.',
+    solution:
+      'An interactive multi-tab dossier dashboard with constituency GIS maps, structured comparison views, an Express.js API gateway with rate limiting, and ARIA-anchored WebMCP navigation hooks.',
+    contribution:
+      'Built the interactive frontend modules, Express API gateway with rate limiting, D3/TopoJSON constituency visualizations, and ARIA-anchored WebMCP navigation hooks.',
+    implementation: [
+      '543 Lok Sabha MP dossiers spanning financial disclosures, judicial ledgers, attendance, and dynasty radar.',
+      'D3 and TopoJSON constituency vector maps paired with Recharts financial comparisons.',
+      'Express.js backend gateway with express-rate-limit protection.',
+      'ARIA-anchored tab and selection contracts exposing structured deck navigation for WebMCP agents.',
+    ],
+    challenges: [
+      'Structuring multi-tab dossier state with explicit ARIA tab/selection contracts so WebMCP browser agents can navigate reliably.',
+      'Rendering 543-constituency vector maps and comparative financial ledgers without layout jank.',
+    ],
+    outcomes: [
+      'Live civic intelligence deployment serving public constituency and parliamentary comparison views.',
+    ],
+    verification:
+      'Live deployment verified at netawatch.ai.studio with public source code on GitHub. All 543 Lok Sabha constituencies are represented in the dataset structure; no external user-count metrics are claimed.',
+    tech: [
+      'React 19',
+      'TypeScript',
+      'Vite 6',
+      'Tailwind CSS',
+      'Express.js',
+      'D3',
+      'TopoJSON',
+      'Recharts',
+      'GSAP',
+      'WebMCP',
+    ],
+    screenshot: '/projects/netawatch.webp',
+    screenshotAlt: 'NetaWatch live parliamentary evidence dashboard showing MP search and audit cards',
+    live: 'https://netawatch.ai.studio/',
+    github: 'https://github.com/Ritesh7009/netawatch',
+    architecture: {
+      caption: 'Civic dossier rendering, rate-limited API gateway, and WebMCP navigation contracts.',
+      nodes: [
+        { id: 'ui', label: 'React 19 + D3', sublabel: 'TopoJSON · Recharts', tone: 'yellow' },
+        { id: 'mcp', label: 'ARIA / WebMCP', sublabel: 'Structured Nav', tone: 'red' },
+        { id: 'gw', label: 'Express Gateway', sublabel: 'Rate Limited', tone: 'blue' },
+        { id: 'data', label: 'MP Dossiers', sublabel: '543 Constituencies', tone: 'ink' },
+      ],
+      edges: [
+        { from: 'ui', to: 'mcp', label: 'Contracts' },
+        { from: 'ui', to: 'gw', label: 'HTTPS' },
+        { from: 'gw', to: 'data', label: 'Query' },
       ],
     },
   },
@@ -447,50 +452,6 @@ export const PROJECTS: Project[] = [
       ],
     },
   },
-  {
-    id: 'shopaura',
-    num: '06',
-    title: 'ShopAura',
-    subtitle: 'Social shopping app design',
-    kind: 'UI/UX Concept · Figma',
-    status: 'UI/UX concept complete',
-    featured: false,
-    desc: 'UI/UX concept for a social shopping app helping users discover viral outfits and curated looks from social feeds.',
-    overview:
-      'ShopAura is a mobile commerce UI/UX concept focused on turning outfit inspiration from short-form social feeds into fast, uncluttered product discovery and curation.',
-    problem:
-      'Finding exact apparel items spotted in short-form social feeds usually requires manual screenshot searching across multiple stores.',
-    solution:
-      'A mobile-first Figma flow connecting social discovery feeds directly to curated outfit breakdowns and streamlined product cards.',
-    contribution:
-      'Designed the end-to-end mobile discovery, outfit curation, and product flow in Figma.',
-    implementation: [
-      'Mobile feed-to-product discovery screens designed in Figma.',
-      'Curated outfit breakdown cards balancing visual density and quick browsing.',
-      'End-to-end navigation flow covering discovery, curation, and product detail views.',
-    ],
-    challenges: [
-      'Keeping outfit discovery fast without cluttering mobile product cards.',
-    ],
-    outcomes: [
-      'UI/UX design complete; no public repository or live deployment.',
-    ],
-    verification:
-      'Concept design only — no production backend, public repository, or live deployment is claimed.',
-    tech: ['UI/UX', 'Figma', 'Mobile App'],
-    architecture: {
-      caption: 'Figma mobile user flow from social discovery to product browsing.',
-      nodes: [
-        { id: 'feed', label: 'Social Feed', sublabel: 'Outfit Discovery', tone: 'paper' },
-        { id: 'cur', label: 'Look Curation', sublabel: 'Tagged Pieces', tone: 'yellow' },
-        { id: 'shop', label: 'Product View', sublabel: 'Mobile Card Flow', tone: 'ink' },
-      ],
-      edges: [
-        { from: 'feed', to: 'cur', label: 'Tap Look' },
-        { from: 'cur', to: 'shop', label: 'Browse' },
-      ],
-    },
-  },
 ];
 
 export const SKILL_DRAWERS: SkillDrawer[] = [
@@ -524,7 +485,7 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
         status: 'used',
         usage: 'Strict typed React frontends, Express APIs, and 2D canvas game engines.',
         experience: 'Used across modern full-stack projects and this portfolio codebase.',
-        projects: ['MandiSaathi', 'NetaWatch', 'KisanSarthi', 'Portfolio'],
+        projects: ['MandiSaathi', 'Currio', 'NetaWatch', 'KisanSarthi', 'Portfolio'],
       },
       {
         id: 'javascript',
@@ -576,7 +537,7 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
         status: 'used',
         usage: 'Backend runtime for this portfolio API, proxy servers, and 3skill internship services.',
         experience: 'Used in both internship work and deployed full-stack apps.',
-        projects: ['MandiSaathi', 'Portfolio', '3skill Internship', 'NetaWatch'],
+        projects: ['MandiSaathi', 'Currio', 'Portfolio', '3skill Internship', 'NetaWatch'],
       },
       {
         id: 'expressjs',
@@ -585,7 +546,7 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
         status: 'used',
         usage: 'REST APIs, rate-limiting middleware, validation, and reverse-proxy gateways.',
         experience: 'Used for API gateways, WebSocket proxies, and contact/leaderboard endpoints.',
-        projects: ['MandiSaathi', 'Portfolio', 'NetaWatch', 'KisanSarthi'],
+        projects: ['MandiSaathi', 'Currio', 'Portfolio', 'NetaWatch', 'KisanSarthi'],
       },
       {
         id: 'rest-apis',
@@ -619,7 +580,7 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
         status: 'used',
         usage: 'Component-driven UIs, accessible dialogs, and interactive dashboards in React 19.',
         experience: 'Used across internship deliverables and all shipped web applications.',
-        projects: ['MandiSaathi', 'NetaWatch', 'KisanSarthi', '3skill Internship', 'Portfolio'],
+        projects: ['MandiSaathi', 'Currio', 'NetaWatch', 'KisanSarthi', '3skill Internship', 'Portfolio'],
       },
       {
         id: 'tailwind',
@@ -628,7 +589,7 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
         status: 'used',
         usage: 'Design-token styling and responsive layouts across all shipped web applications.',
         experience: 'Paired with custom editorial CSS tokens across projects.',
-        projects: ['MandiSaathi', 'NetaWatch', 'KisanSarthi', 'Portfolio'],
+        projects: ['MandiSaathi', 'Currio', 'NetaWatch', 'KisanSarthi', 'Portfolio'],
       },
       {
         id: 'html',
@@ -653,7 +614,7 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
   {
     title: 'Databases',
     accent: 'ink',
-    summary: 'Relational storage, migrations, caching, and embedded persistence.',
+    summary: 'Relational and document storage, migrations, caching, and embedded persistence.',
     skills: [
       {
         id: 'postgresql',
@@ -681,6 +642,15 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
         usage: 'Embedded persistent storage via Node’s built-in node:sqlite in this portfolio backend.',
         experience: 'Powers contact submissions and arcade leaderboard scores locally.',
         projects: ['Portfolio'],
+      },
+      {
+        id: 'firestore',
+        name: 'Cloud Firestore',
+        category: 'Databases',
+        status: 'used',
+        usage: 'Account-scoped course, note, practice and planner data in Currio.',
+        experience: 'Used alongside Firebase Authentication for the Currio learning workspace.',
+        projects: ['Currio'],
       },
       {
         id: 'mongodb',
@@ -714,7 +684,7 @@ export const SKILL_DRAWERS: SkillDrawer[] = [
         status: 'used',
         usage: 'Source hosting, issue tracking, and GitHub Actions CI workflows.',
         experience: 'Primary public code host at github.com/Ritesh7009.',
-        projects: ['MandiSaathi', 'NetaWatch', 'KisanSarthi', 'Portfolio'],
+        projects: ['MandiSaathi', 'Currio', 'NetaWatch', 'KisanSarthi', 'Portfolio'],
       },
       {
         id: 'docker',

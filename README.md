@@ -7,13 +7,12 @@ Canonical URL: `https://ritesh.dev`
 
 ## Highlights
 
-- **6 case studies** in editorial order:
+- **5 case studies** in editorial order:
   1. **MandiSaathi** — Multilingual voice-first agricultural market intelligence platform (live deployment)
-  2. **NetaWatch** — Civic intelligence observatory for 543 Lok Sabha MPs (live deployment)
-  3. **KisanSarthi** — Smart APMC procurement & real-time queue platform for SIH 2026 (live demo)
-  4. **RepoSentry AI** — Static analysis & AI-assisted remediation in GitLab CI (private repository)
+  2. **KisanSarthi** — Smart APMC procurement & real-time queue platform for SIH 2026 (live demo)
+  3. **Currio** — Structured learning workspace for courses, practice, resources and study planning (live beta)
+  4. **NetaWatch** — Civic intelligence observatory for 543 Lok Sabha MPs (live deployment)
   5. **NICSYS Tea** — Direct-to-consumer e-commerce storefront with Razorpay checkout (live client site)
-  6. **ShopAura** — Social shopping mobile app concept in Figma (UI/UX concept complete)
 - **Dedicated SEO case study pages** pre-rendered at `/projects/<slug>/` with interactive architecture diagrams.
 - **5 technical skill drawers** (Languages, Backend, Frontend, Databases, Tools & Infrastructure) with a sticky inspector linking skills back to projects.
 - **Paper Arcade modal** with 4 playable canvas games (**Pong**, **Snake**, **Breakout**, **Dodge**), keyboard/mouse/touch controls, sound toggle, and browser-local `localStorage` leaderboards.
@@ -92,4 +91,4 @@ Copy `.env.example` to `.env` when configuring persistence or forwarding (no sec
 
 - Content is mirrored in `frontend/src/data/content.ts` and `backend/src/data.ts`; keep both in sync when updating projects, skills, experience, or achievements.
 - Paper Arcade stores player high scores and top-10 lists strictly in the visitor's browser (`localStorage`).
-- No live external metrics, fabricated screenshots, or unverified claims are published for private/concept projects (`RepoSentry AI`, `ShopAura`).
+- Only built projects are showcased; no fabricated metrics or screenshots are published.

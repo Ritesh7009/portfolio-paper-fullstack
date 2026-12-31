@@ -134,7 +134,7 @@ export default function Work({
         <Eyebrow>Selected work</Eyebrow>
         <RollingHeadline lines={['Selected systems,', 'from idea to live.']} />
         <p className="intro">
-          Four live sites and demos, a private developer-tooling project, and a UI/UX design concept across agriculture, civic data, and commerce.
+          Live projects and demos across agricultural intelligence, real-time procurement, personalized learning, civic data, and commerce.
         </p>
 
         <div className="work-list">
