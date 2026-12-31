@@ -163,7 +163,7 @@ export default function Nav({ onPlayArcade, onOpenPalette, reduce }: NavProps) {
                 <span className="roll-label" aria-hidden="true">
                   {Array.from(label, (letter, position) => (
                     <span className="roll-letter" key={position} data-letter={letter}
-                      style={{ transitionDelay: position * 16 + 'ms' }}>{letter}</span>
+                      style={{ transitionDelay: position * 16 + 'ms', animationDelay: 100 + index * 48 + position * 20 + 'ms' }}>{letter}</span>
                   ))}
                 </span>
                 <span className="menu-arrow" aria-hidden="true">→</span>

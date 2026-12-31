@@ -181,6 +181,15 @@
   html[data-reduce=false] .site-menu nav a:focus-visible .roll-letter {
     transform: translateY(-100%);
   }
+  @media (hover: none), (pointer: coarse) {
+    html[data-reduce=false] .site-menu[open] nav a .roll-letter {
+      animation: touch-roll .68s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    @keyframes touch-roll {
+      0%, 100% { transform: translateY(0); }
+      45%, 60% { transform: translateY(-100%); }
+    }
+  }
   @media (hover: hover) and (pointer: fine) {
     html[data-reduce=false] .site-menu nav a:hover .roll-letter {
       transform: translateY(-100%);

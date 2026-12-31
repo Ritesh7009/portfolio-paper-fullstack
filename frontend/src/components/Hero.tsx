@@ -27,6 +27,7 @@ export default function Hero({ gravityOn, onResetGravity, motionOff }: HeroProps
   const cinematic = wide && !reduce;
   const { scrollYProgress } = useScroll({ target: cover, offset: ['start start', 'end start'] });
   const zoom = useTransform(scrollYProgress, [0, 0.85], [1, 1.3]);
+  const mobileZoom = useTransform(scrollYProgress, [0, .65], [1, 1.12]);
   return (
     <section
       ref={cover}
@@ -62,7 +63,7 @@ export default function Hero({ gravityOn, onResetGravity, motionOff }: HeroProps
               </a>
             </div>
           </div>
-          <motion.div className="hero-character" style={{ scale: cinematic ? zoom : 1 }}>
+          <motion.div className="hero-character" style={{ scale: reduce ? 1 : wide ? zoom : mobileZoom }}>
             <motion.div
               initial={reduce ? false : { y: 18, opacity: 0 }}
               animate={{ opacity: 1, rotate: gravityOn ? 7 : 0, y: gravityOn ? 38 : 0 }}
