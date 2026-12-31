@@ -1,18 +1,19 @@
-import { motion, useScroll, useSpring } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { PROFILE } from '../data/content';
+import { useModalScrollLock } from '../lib/useModalScrollLock';
 
 const LINKS = [
   { id: 'work', label: 'Work' },
   { id: 'about', label: 'About' },
   { id: 'stack', label: 'Stack' },
-  { id: 'achievements', label: 'Wins' },
-  { id: 'contact', label: 'Contact', cta: true },
+  { id: 'achievements', label: 'Achievements' },
+  { id: 'contact', label: 'Contact' },
 ] as const;
 
 export const SECTION_IDS = new Set(['home', ...LINKS.map((l) => l.id)]);
 
 function getNavOffset(): number {
-  const nav = document.querySelector<HTMLElement>('.pill-nav');
+  const nav = document.querySelector<HTMLElement>('.masthead');
   if (nav && window.getComputedStyle(nav).display !== 'none') {
     return Math.ceil(nav.getBoundingClientRect().height + 24);
   }
@@ -23,7 +24,7 @@ export function scrollToId(id: string, opts?: { immediate?: boolean; updateHash?
   const el = document.getElementById(id);
   if (!el) return;
   const offset = id === 'home' ? 0 : getNavOffset();
-  const immediate = Boolean(opts?.immediate);
+  const immediate = Boolean(opts?.immediate || document.documentElement.dataset.reduce === 'true');
   const updateHash = opts?.updateHash !== false;
   const targetY =
     id === 'home' ? 0 : Math.max(0, el.getBoundingClientRect().top + window.scrollY - offset);
@@ -60,160 +61,91 @@ export function scrollToId(id: string, opts?: { immediate?: boolean; updateHash?
   }
 }
 
-export default function Nav({
-  onPlayArcade,
-  onOpenPalette,
-}: {
+interface NavProps {
   onPlayArcade: () => void;
   onOpenPalette: () => void;
-}) {
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 30, mass: 0.35 });
-  const [active, setActive] = useState(() => {
-    const h = window.location.hash.replace(/^#/, '');
-    return h && h !== 'home' && SECTION_IDS.has(h) ? h : '';
-  });
-  const [compact, setCompact] = useState(false);
-  const lastYRef = useRef(0);
+  reduce: boolean;
+}
 
-  // Predictable hysteresis scroll collapse (only reacts to deliberate scrolls > 48px)
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      const delta = y - lastYRef.current;
-      if (y < 240) {
-        setCompact(false);
-        setActive((prev) => (y < 120 ? '' : prev));
-        lastYRef.current = y;
-        return;
-      }
-      if (delta > 48) {
-        setCompact(true);
-        lastYRef.current = y;
-      } else if (delta < -48) {
-        setCompact(false);
-        lastYRef.current = y;
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+function firstVisit() {
+  try {
+    return !location.hash && !window.scrollY && !sessionStorage.getItem('coverSeen');
+  } catch {
+    return false;
+  }
+}
 
-  // Deterministic active-section tracking based on viewport anchor line
-  useEffect(() => {
-    const computeActive = () => {
-      const y = window.scrollY;
-      if (y < 140) {
-        setActive('');
-        return;
-      }
-      const nearBottom =
-        window.innerHeight + y >= document.documentElement.scrollHeight - 40;
-      if (nearBottom) {
-        setActive('contact');
-        return;
-      }
-      const anchorLine = Math.max(120, Math.min(window.innerHeight * 0.32, 260));
-      let current = '';
-      for (const l of LINKS) {
-        const el = document.getElementById(l.id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= anchorLine) {
-          current = l.id;
-        }
-      }
-      setActive(current);
-    };
+export default function Nav({ onPlayArcade, onOpenPalette, reduce }: NavProps) {
+  const menu = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const [intro, setIntro] = useState(firstVisit);
+  useModalScrollLock(open);
 
-    computeActive();
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        computeActive();
-      });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    window.addEventListener('hashchange', computeActive);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      window.removeEventListener('hashchange', computeActive);
-    };
-  }, []);
+  function dismissIntro() {
+    setIntro(false);
+    try {
+      sessionStorage.setItem('coverSeen', '1');
+    } catch {
+      // Storage is optional in private browsing.
+    }
+  }
 
-  const go = (e: React.MouseEvent, id: string) => {
-    e.preventDefault();
-    setActive(id === 'home' ? '' : id);
-    scrollToId(id);
-  };
+  function close(action?: () => void) {
+    menu.current?.close();
+    setOpen(false);
+    if (action) requestAnimationFrame(() => action());
+  }
 
   return (
     <>
-      <motion.div className="scroll-progress" style={{ scaleX: progress }} aria-hidden="true" />
-      <header className={`pill-nav${compact ? ' compact' : ''}`}>
-        <a
-          href="#home"
-          className="brand"
-          onClick={(e) => go(e, 'home')}
-          aria-label="Ritesh Choubey — back to top"
-        >
-          RK<em>C</em>
-        </a>
-        <nav className="links" aria-label="Primary">
-          {LINKS.map((l) => {
-            const isActive = active === l.id;
-            return (
-              <a
-                key={l.id}
-                href={`#${l.id}`}
-                onClick={(e) => go(e, l.id)}
-                className={`nav-link${isActive ? ' active' : ''}`}
-                aria-current={isActive ? 'true' : undefined}
-              >
-                {l.label === 'Wins' ? 'Achievements' : l.label}
-              </a>
-            );
-          })}
-          <button
-            type="button"
-            className="nav-cmd-btn"
-            onClick={onOpenPalette}
-            aria-label="Open command palette (Ctrl+K)"
-            title="Command palette (Ctrl+K / ⌘K)"
-          >
-            ⌘K
-          </button>
-          <button
-            type="button"
-            className="nav-arcade-btn"
-            onClick={onPlayArcade}
-            aria-haspopup="dialog"
-          >
-            Arcade
-          </button>
-        </nav>
+      {intro && !reduce && <div className="word-entry" aria-hidden="true"
+        onAnimationEnd={e => { if (e.target === e.currentTarget) dismissIntro(); }}>
+        <span>नमस्ते</span><span>Hello</span><span>Ritesh Choubey</span>
+      </div>}
+      <header className="masthead">
+        <div className="frame header-line">
+          <a className="monogram" href="#home" aria-label="Ritesh Choubey, home"
+            onClick={e => { e.preventDefault(); scrollToId('home'); }}>RKC<span>.</span></a>
+          <div className="header-controls">
+            <button onClick={onOpenPalette} aria-label="Open command palette">⌘ K</button>
+            <button className="menu-trigger" aria-expanded={open} aria-controls="site-menu"
+              onClick={() => { dismissIntro(); menu.current?.showModal(); setOpen(true); }}>
+              Menu <i aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </header>
-
-      <div className="mobile-nav">
-        <nav aria-label="Primary mobile">
-          {LINKS.map((l) => (
-            <a
-              key={l.id}
-              href={`#${l.id}`}
-              onClick={(e) => go(e, l.id)}
-              className={`${'cta' in l && l.cta ? 'cta' : ''}${active === l.id ? ' active' : ''}`}
-              aria-current={active === l.id ? 'true' : undefined}
-            >
-              {l.label}
-            </a>
-          ))}
-        </nav>
-      </div>
+      <dialog id="site-menu" className="site-menu" aria-label="Site menu" ref={menu}
+        onCancel={() => setOpen(false)} data-lenis-prevent>
+        <div className="frame menu-frame">
+          <div className="header-line">
+            <span className="monogram">RKC<span>.</span></span>
+            <button className="menu-trigger" onClick={() => close()}>Close ×</button>
+          </div>
+          <nav aria-label="Primary">
+            {[{ id: 'home', label: 'Home' }, ...LINKS].map(({ id, label }, index) => (
+              <a key={id} href={'#' + id} style={{ animationDelay: index * 35 + 'ms' }}
+                onClick={event => {
+                  event.preventDefault();
+                  close(() => {
+                    scrollToId(id);
+                    const target = document.getElementById(id);
+                    if (target) {
+                      target.tabIndex = -1;
+                      target.focus({ preventScroll: true });
+                    }
+                  });
+                }}>{label}<span aria-hidden="true">→</span></a>
+            ))}
+          </nav>
+          <div className="menu-social">
+            <a href={PROFILE.github}>GitHub</a>
+            <a href={PROFILE.linkedin}>LinkedIn</a>
+            <a href={PROFILE.resumePath} download>Résumé ↓</a>
+            <button onClick={() => close(onPlayArcade)}>Arcade</button>
+          </div>
+        </div>
+      </dialog>
     </>
   );
 }

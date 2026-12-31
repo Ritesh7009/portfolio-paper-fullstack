@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
 import type { Project } from '../data/content';
 import CaseSheet, { ProjectVisual } from './CaseSheet';
@@ -13,11 +13,13 @@ interface WorkProps {
 }
 
 export default function Work({ projects, onOpenProject, motionOff }: WorkProps) {
-  const [selected, setSelected] = useState('');
+
   const [sheet, setSheet] = useState<Project | null>(null);
   const systemReduce = useReducedMotion();
   const ranked = [...projects].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  const active = ranked.find(p => p.id === selected) ?? ranked[0];
+  const featured = ranked.slice(0, 3);
+  const additional = ranked.slice(3);
+
 
   function titleLink(project: Project) {
     return (
@@ -26,7 +28,7 @@ export default function Work({ projects, onOpenProject, motionOff }: WorkProps) 
         event.preventDefault();
         onOpenProject(project.id);
       }}>
-        {project.title} <span aria-hidden="true">↗</span>
+        {project.title} <span aria-hidden="true">→</span>
       </a>
     );
   }
@@ -40,8 +42,8 @@ export default function Work({ projects, onOpenProject, motionOff }: WorkProps) 
         </button>
         <div className="proof-links">
           <button className="ink-link" onClick={() => setSheet(project)} aria-haspopup="dialog">Preview</button>
-          {project.live && <a className="ink-link" href={project.live} target="_blank" rel="noreferrer">Live site ↗</a>}
-          {project.github && <a className="ink-link" href={project.github} target="_blank" rel="noreferrer">GitHub ↗</a>}
+          {project.live && <a className="ink-link" href={project.live} target="_blank" rel="noreferrer">Live site →</a>}
+          {project.github && <a className="ink-link" href={project.github} target="_blank" rel="noreferrer">GitHub →</a>}
         </div>
       </div>
     );
@@ -51,30 +53,39 @@ export default function Work({ projects, onOpenProject, motionOff }: WorkProps) 
     <section id="work" className="work section-pad" aria-label="Selected work">
       <div className="frame">
         <Eyebrow>Selected work</Eyebrow>
-        <div className="project-index">
-          <div>
-            {ranked.map(project => (
-              <article key={project.id} className="project-row" data-active={project === active}
-                onMouseEnter={() => setSelected(project.id)} onFocus={() => setSelected(project.id)}>
-                <h3>{titleLink(project)}</h3>
-                <p>{project.subtitle}</p>
-                <div className="mobile-proof">{preview(project)}</div>
-              </article>
-            ))}
-          </div>
-          {active && <div className="desktop-proof">
-            <motion.div key={active.id}
-              initial={systemReduce || motionOff ? false : { opacity: 0.55, y: 6 }}
-              animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
-              {preview(active)}
-            </motion.div>
-          </div>}
+        <div className="featured-stack">
+          {featured.map((project) => (
+            <article className="feature-sheet" key={project.id}>
+              <div>
+                <p className="byline">{project.status}</p>
+                <h2>{titleLink(project)}</h2>
+                <p className="feature-desc">{project.desc}</p>
+                <p className="feature-tech">{project.tech.slice(0, 4).join(' · ')}</p>
+                <a className="ink-link" href={`/projects/${project.id}/`}>Read case study →</a>
+              </div>
+              {preview(project)}
+            </article>
+          ))}
         </div>
+        {additional.length > 0 && (
+          <>
+            <h2 className="more-title">More projects</h2>
+            <div className="project-gallery" data-animated={!systemReduce && !motionOff}>
+              {additional.map(project => (
+                <article key={project.id} className="project-row">
+                  <h3>{titleLink(project)}</h3>
+                  <p>{project.subtitle}</p>
+                  {preview(project)}
+                </article>
+              ))}
+            </div>
+          </>
+        )}
       </div>
       <AnimatePresence>
         {sheet && <CaseSheet project={sheet} onClose={() => setSheet(null)} onOpenFullPage={onOpenProject} />}
       </AnimatePresence>
-      <div className="hero-edge" aria-hidden="true"><JaggedEdge fill="#f4efe4" /></div>
+      <div className="hero-edge" aria-hidden="true"><JaggedEdge fill="var(--paper)" /></div>
     </section>
   );
 }

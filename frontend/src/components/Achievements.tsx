@@ -28,8 +28,8 @@ export default function Achievements({
               <motion.div
                 key={a.id}
                 className={`ledger-row expandable${isOpen ? ' expanded' : ''}`}
-                initial={reduce ? false : { opacity: 0, x: -34 }}
-                whileInView={{ opacity: 1, x: 0 }}
+                initial={reduce ? false : { opacity: 0, y: 30, rotateX: -14, rotate: i % 2 ? 1.5 : -1.5 }}
+                whileInView={{ opacity: 1, y: 0, rotateX: 0, rotate: 0 }}
                 viewport={{ once: true, margin: '-40px' }}
                 transition={{ ...SPRINGS.paper, delay: Math.min(i * 0.06, 0.25) }}
               >
@@ -93,7 +93,7 @@ export default function Achievements({
         style={{ marginTop: 'clamp(56px, 8vw, 110px)', marginBottom: 'calc(-1 * clamp(72px, 10vw, 140px))' }}
         aria-hidden="true"
       >
-        <JaggedEdge fill="#ffc531" />
+        <JaggedEdge fill="var(--yellow)" />
       </div>
     </section>
   );

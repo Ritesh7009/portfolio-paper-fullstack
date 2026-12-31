@@ -44,6 +44,20 @@ export default function CommandPalette({
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
+  const [caret, setCaret] = useState<number | null>(null);
+  function trackCaret(input: HTMLInputElement) {
+    const position = input.selectionStart;
+    if (reduce || position === null || position !== input.selectionEnd ||
+        !window.matchMedia('(pointer:fine)').matches || /[^ -~]/.test(input.value)) {
+      setCaret(null);
+      return;
+    }
+    const context = document.createElement('canvas').getContext('2d');
+    if (!context) return;
+    context.font = getComputedStyle(input).font;
+    const offset = context.measureText(input.value.slice(0, position)).width - input.scrollLeft;
+    setCaret(offset < 0 || offset >= input.clientWidth ? null : offset);
+  }
   const [activeIdx, setActiveIdx] = useState(0);
 
   const actions = useMemo<CommandAction[]>(() => {
@@ -158,8 +172,15 @@ export default function CommandPalette({
       >
         <div className="cmd-input-row">
           <span className="cmd-prefix" aria-hidden="true">⌘K</span>
+          <div className="search-field">
           <input
             ref={inputRef}
+            style={{ caretColor: caret === null ? undefined : 'transparent' }}
+            onSelect={event => trackCaret(event.currentTarget)}
+            onFocus={event => trackCaret(event.currentTarget)}
+            onScroll={event => trackCaret(event.currentTarget)}
+            onBlur={() => setCaret(null)}
+            onCompositionStart={() => setCaret(null)}
             className="cmd-input"
             type="text"
             value={query}
@@ -179,6 +200,9 @@ export default function CommandPalette({
             placeholder="Jump to a project, section, resume, or game…"
             aria-label="Search commands"
           />
+          {caret !== null && <motion.span className="search-caret" aria-hidden="true"
+            initial={false} animate={{ x: caret }} transition={{ type: 'spring', stiffness: 600, damping: 40 }} />}
+          </div>
           <button type="button" className="cmd-esc" onClick={onClose} aria-label="Close command palette">
             Esc
           </button>

@@ -202,6 +202,7 @@ export default function App() {
   useEffect(() => {
     let konamiIdx = 0;
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.site-menu[open]')) return;
       const lower = e.key.toLowerCase();
       if ((e.metaKey || e.ctrlKey) && lower === 'k') {
         e.preventDefault();
@@ -238,6 +239,10 @@ export default function App() {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
+  useEffect(() => {
+    document.documentElement.dataset.reduce = String(reduce);
+  }, [reduce]);
+
   const activeIndex = activeSlug ? data.projects.findIndex((p) => p.id === activeSlug) : -1;
   const activeProject = activeIndex >= 0 ? data.projects[activeIndex] : undefined;
 
@@ -264,7 +269,7 @@ export default function App() {
             Skip to projects
           </a>
           <div className="grain" aria-hidden="true" />
-          <Nav
+          <Nav reduce={reduce}
             onPlayArcade={() => setArcadeOpen(true)}
             onOpenPalette={() => setPaletteOpen(true)}
           />
@@ -286,7 +291,7 @@ export default function App() {
               motionOff={motionOff}
             />
             <Achievements achievements={data.achievements} motionOff={motionOff} />
-            <Contact />
+            <Contact motionOff={motionOff} />
           </main>
           <Footer
             onPlayArcade={() => setArcadeOpen(true)}
