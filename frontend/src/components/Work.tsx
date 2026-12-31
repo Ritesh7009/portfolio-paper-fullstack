@@ -4,8 +4,6 @@ import type { Project } from '../data/content';
 import CaseSheet, { ProjectVisual } from './CaseSheet';
 import { Eyebrow, JaggedEdge } from './ui';
 
-const order = ['mandisaathi', 'currio', 'kisansarthi', 'netawatch', 'nicsys-tea'];
-
 interface WorkProps {
   projects: Project[];
   onOpenProject: (id: string) => void;
@@ -16,9 +14,8 @@ export default function Work({ projects, onOpenProject, motionOff }: WorkProps) 
 
   const [sheet, setSheet] = useState<Project | null>(null);
   const systemReduce = useReducedMotion();
-  const ranked = [...projects].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  const featured = ranked.slice(0, 3);
-  const additional = ranked.slice(3);
+  const featured = projects.slice(0, 3);
+  const additional = projects.slice(3);
 
 
   function titleLink(project: Project) {

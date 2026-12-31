@@ -172,7 +172,6 @@ export default function CaseStudyPage({
             </div>
           </motion.header>
 
-          {project.id === 'currio' ? <CurrioTour /> : (
           <motion.div className="browser-demo-frame" key={project.id}
             initial={reduce || document.documentElement.dataset.reduce === 'true' ? false : { rotateX: 9, transformPerspective: 1100, y: 28 }}
             whileInView={{ rotateX: 0, y: 0 }} viewport={{ once: true }}
@@ -200,7 +199,7 @@ export default function CaseStudyPage({
               <ProjectVisual project={project} />
             </div>
           </motion.div>
-          )}
+          {project.id === 'currio' && <CurrioTour />}
 
           <section className="case-section case-grid-two" aria-label="Problem and solution">
             <div className="case-card">
