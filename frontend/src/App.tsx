@@ -272,6 +272,7 @@ export default function App() {
           <ConfettiCanvas />
           <main>
             <Hero
+              onPlayArcade={() => setArcadeOpen(true)}
               gravityOn={gravityOn}
               onResetGravity={() => setGravityOn(false)}
               motionOff={motionOff}
