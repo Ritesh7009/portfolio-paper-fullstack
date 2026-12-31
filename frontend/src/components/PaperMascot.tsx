@@ -33,13 +33,25 @@ export default function PaperMascot({
       return false;
     }
   });
+  const [inHero, setInHero] = useState(true);
+  useEffect(() => {
+    const hero = document.getElementById('home');
+    if (!hero) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setInHero(Boolean(entry?.isIntersecting));
+      if (entry?.isIntersecting) setMenuOpen(false);
+    });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [mood, setMood] = useState<'idle' | 'happy' | 'blink'>('idle');
   const [pupil, setPupil] = useState({ x: 0, y: 0 });
   const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (hidden || suppressed || reduce) return;
+    if (hidden || inHero || suppressed || reduce) return;
     const mq = window.matchMedia('(pointer: fine) and (min-width: 1024px)');
     if (!mq.matches) return;
 
@@ -55,10 +67,10 @@ export default function PaperMascot({
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => window.removeEventListener('pointermove', onMove);
-  }, [hidden, suppressed, reduce]);
+  }, [hidden, inHero, suppressed, reduce]);
 
   useEffect(() => {
-    if (hidden || suppressed || reduce) return;
+    if (hidden || inHero || suppressed || reduce) return;
     const id = window.setInterval(() => {
       setMood((m) => (m === 'happy' ? m : 'blink'));
       window.setTimeout(() => {
@@ -66,7 +78,7 @@ export default function PaperMascot({
       }, 150);
     }, 4200);
     return () => window.clearInterval(id);
-  }, [hidden, suppressed, reduce]);
+  }, [hidden, inHero, suppressed, reduce]);
 
   const dismiss = () => {
     setHidden(true);
@@ -78,7 +90,7 @@ export default function PaperMascot({
     }
   };
 
-  if (hidden || suppressed) {
+  if (hidden || inHero || suppressed) {
     return null;
   }
 

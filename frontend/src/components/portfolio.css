@@ -29,19 +29,31 @@
   cursor: pointer;
 }
 .ink-link:is(:hover,:focus-visible) { background-size: 100% 2px; }
- .hero-machine { position: relative; }
-.hero-machine > .ink-link { position: absolute; bottom: -16px; left: 38%; }
-.computer { display: block; width: 100%; color: var(--ink); }
-.computer svg { width: 100%; overflow: visible; }
-.computer .eyes { transform-box: fill-box; transform-origin: center; }
-.computer[data-motion=true] .eyes { animation: computer-blink 5s infinite; }
-@keyframes computer-blink {
-  0%, 43%, 47%, 100% { transform: scaleY(1); }
-  45% { transform: scaleY(.08); }
+ .hero-character { position: relative; }
+.ink-mascot { display: block; width: 100%; }
+.ink-mascot svg { display: block; width: 100%; overflow: visible; }
+.ink-eyes { transform-box: fill-box; transform-origin: center; }
+html[data-reduce=false] .ink-eyes { animation: ink-blink 4.6s infinite; }
+@keyframes ink-blink {
+  0%, 47%, 51%, 100% { transform: scaleY(1); }
+  49% { transform: scaleY(.06); }
 }
-.computer .play-message, .computer:is(:hover,:focus-visible) .face { opacity: 0; }
-.computer:is(:hover,:focus-visible) .play-message { opacity: 1; }
-.computer[data-motion=true] .face, .computer[data-motion=true] .play-message { transition: opacity .16s; }
+.hero-story[data-cinematic=true] { height: 185svh; overflow: visible; }
+.hero-story[data-cinematic=true] .cover { position: sticky; top: 0; height: 100svh; }
+.hero-story[data-cinematic=true] .hero-character { max-width: min(100%, 60svh); margin: auto; width: 100%; }
+.project-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: var(--red);
+  padding-top: 68px;
+}
+.project-reveal a { display: block; width: min(82vw, 126svh); color: var(--paper); }
+.project-reveal img { width: 100%; border-radius: 10px; box-shadow: 0 18px 55px #20121f40; }
+.project-reveal a > span { display: flex; align-items: baseline; justify-content: space-between; font-weight: 700; font-size: 26px; margin-top: 14px; }
+.project-reveal span span { font: 14px var(--font-mono); }
 .cover .byline { display: flex; align-items: center; gap: 12px; }
 .cover .byline::before { content: ''; width: 30px; height: 2px; background: var(--red); }
 .work.section-pad { position: relative; padding-bottom: 130px; }
@@ -73,7 +85,7 @@
   .hero.cover { padding-block: 68px 108px; }
   .cover h1 { font-size: 16.5vw; margin: 16px 0 24px; }
   .cover-layout { gap: 24px; }
-  .hero-machine { width: min(90%, 380px); margin: auto; }
+  .hero-character { width: min(84%, 350px); margin: auto; }
   .cover .byline { font-size: 10px; }
   .proof-links { gap: 15px; }
   .tech-row { gap: 8px; }
@@ -270,7 +282,7 @@ html:not([data-reduce=true]) .site-menu[open] nav a { animation: menu-link .35s 
   .feature-sheet h2 { font-size: min(8.6vw, 44px); }
   .menu-social { font-size: 11px; gap: 18px; }
   .site-menu nav a { font-size: min(10vw, 6vh); padding: .35em 0; }
-  .hero-machine { transform: none !important; }
+
 }
 html[data-reduce=true] { scroll-behavior: auto; }
 html[data-reduce=true] .word-entry { display: none; }
