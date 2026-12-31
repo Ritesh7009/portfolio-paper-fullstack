@@ -30,14 +30,7 @@
 }
 .ink-link:is(:hover,:focus-visible) { background-size: 100% 2px; }
  .hero-character { position: relative; }
-.ink-mascot { display: block; width: 100%; }
-.ink-mascot svg { display: block; width: 100%; overflow: visible; }
-.ink-eyes { transform-box: fill-box; transform-origin: center; }
-html[data-reduce=false] .ink-eyes { animation: ink-blink 4.6s infinite; }
-@keyframes ink-blink {
-  0%, 47%, 51%, 100% { transform: scaleY(1); }
-  49% { transform: scaleY(.06); }
-}
+.ritesh-mascot { max-width: 480px; margin: auto; border-radius: 50%; }
 .hero-story[data-cinematic=true] { height: 185svh; overflow: visible; }
 .hero-story[data-cinematic=true] .cover { position: sticky; top: 0; height: 100svh; }
 .hero-story[data-cinematic=true] .hero-character { max-width: min(100%, 60svh); margin: auto; width: 100%; }

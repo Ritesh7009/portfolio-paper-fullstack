@@ -4,16 +4,15 @@ import { PROFILE } from '../data/content';
 import { scrollToId } from './Nav';
 import { JaggedEdge, MagneticButton } from './ui';
 
-import InkMascot from './InkMascot';
+import { Mascot } from './RiteshMascot';
 
 interface HeroProps {
-  onPlayArcade: () => void;
   gravityOn: boolean;
   onResetGravity: () => void;
   motionOff: boolean;
 }
 
-export default function Hero({ onPlayArcade, gravityOn, onResetGravity, motionOff }: HeroProps) {
+export default function Hero({ gravityOn, onResetGravity, motionOff }: HeroProps) {
   const systemReduce = useReducedMotion();
   const reduce = motionOff || systemReduce;
   const cover = useRef<HTMLElement>(null);
@@ -76,7 +75,13 @@ export default function Hero({ onPlayArcade, gravityOn, onResetGravity, motionOf
               animate={{ opacity: 1, rotate: gravityOn ? 7 : 0, y: gravityOn ? 38 : 0 }}
               transition={reduce ? { duration: 0 } : { type: 'spring', damping: 16, stiffness: 140 }}
             >
-              <InkMascot onPlay={onPlayArcade} reduce={Boolean(reduce)} />
+              <Mascot
+                directions="/mascots/ritesh-directions.webp"
+                reactions="/mascots/ritesh-reactions.webp"
+                label="Ritesh mascot"
+                className="ritesh-mascot"
+                reduce={Boolean(reduce)}
+              />
               {gravityOn && (
                 <button className="ink-link" onClick={onResetGravity}>
                   Reset gravity ↺
