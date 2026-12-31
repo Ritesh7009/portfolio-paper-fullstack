@@ -1,3 +1,4 @@
+import FooterCrowd from "./FooterCrowd";
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useRef, useState, type FormEvent } from 'react';
 import { PROFILE } from '../data/content';
@@ -83,7 +84,7 @@ export default function Contact({ motionOff }: { motionOff: boolean }) {
   };
 
   return (
-    <section id="contact" className="contact section-pad" aria-label="Contact">
+    <section id="contact" className="contact section-pad" style={{ paddingBottom: 0 }} aria-label="Contact">
       <div className="frame">
         <Eyebrow>Open for backend internships · 2027</Eyebrow>
         <RollingHeadline lines={["Let's make", 'it real.']} />
@@ -208,6 +209,7 @@ export default function Contact({ motionOff }: { motionOff: boolean }) {
           </form>
         </div>
       </div>
+      <FooterCrowd reduced={Boolean(reduce)} />
     </section>
   );
 }
