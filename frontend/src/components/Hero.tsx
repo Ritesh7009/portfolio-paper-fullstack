@@ -177,75 +177,6 @@ export default function Hero({
 
   return (
     <section id="home" className="hero" ref={sectionRef} onMouseMove={onMouseMove} aria-label="Introduction">
-      {/* Decorative paper shapes parked strictly in outer corners — clear of heading & CTAs */}
-      <Shape
-        style={{ top: '22%', right: '2.5%' }}
-        depth={-18}
-        className="shape-pos-star"
-        mx={mx}
-        my={my}
-        label="yellow star"
-        draggable={canDrag}
-        gravityOn={gravityOn}
-        gravityDrop={280}
-        gravityRotate={18}
-        boundsRef={sectionRef}
-        resetEpoch={resetEpoch}
-        onDragged={() => setDirtyShapes(true)}
-        reduce={reduce}
-      >
-        <svg className="shape-star" viewBox="0 0 100 100" aria-hidden="true">
-          <polygon
-            points="50,2 61,36 98,36 68,58 79,94 50,72 21,94 32,58 2,36 39,36"
-            fill="#ffc531"
-            stroke="#16130e"
-            strokeWidth="3"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </Shape>
-      <Shape
-        style={{ top: '108px', left: '16px' }}
-        depth={10}
-        className="shape-pos-arch"
-        mx={mx}
-        my={my}
-        delay={0.6}
-        label="ink arch"
-        draggable={canDrag}
-        gravityOn={gravityOn}
-        gravityDrop={300}
-        gravityRotate={-12}
-        boundsRef={sectionRef}
-        resetEpoch={resetEpoch}
-        onDragged={() => setDirtyShapes(true)}
-        reduce={reduce}
-      >
-        <svg className="shape-arch" viewBox="0 0 80 110" aria-hidden="true">
-          <path d="M4 108 V44 A36 36 0 0 1 76 44 V108 Z" fill="#16130e" stroke="#16130e" strokeWidth="3" />
-          <path d="M22 108 V52 A18 18 0 0 1 58 52 V108 Z" fill="#f4efe4" />
-        </svg>
-      </Shape>
-      <Shape
-        style={{ top: '98px', right: 'clamp(20px, 6vw, 96px)' }}
-        depth={-10}
-        mx={mx}
-        my={my}
-        drift={4}
-        className="shape-pos-ticket"
-        delay={0.9}
-        label="open to work ticket"
-        draggable={canDrag}
-        gravityOn={gravityOn}
-        gravityDrop={340}
-        gravityRotate={-10}
-        boundsRef={sectionRef}
-        resetEpoch={resetEpoch}
-        onDragged={() => setDirtyShapes(true)}
-        reduce={reduce}
-      >
-        <div className="open-ticket">OPEN TO WORK</div>
-      </Shape>
       <Shape
         style={{ bottom: '18%', right: '2.5%' }}
         depth={14}
@@ -281,7 +212,6 @@ export default function Hero({
           />
         </svg>
       </Shape>
-
       <div className="frame hero-frame">
         <motion.div
           className="hero-meta"
@@ -293,6 +223,7 @@ export default function Hero({
           <span className="right-meta">{`Bhopal, India · Class of ${PROFILE.graduation}`}</span>
         </motion.div>
 
+        <div className="cover-spread">
         <h1 aria-label="Ritesh Choubey">
           <span className="line" aria-hidden="true">
             <Letters word="RITESH" baseDelay={0} interactive={!reduce && canDrag} reduce={reduce} />
@@ -302,6 +233,10 @@ export default function Hero({
           </span>
         </h1>
 
+        <a className="cover-project" href="/projects/mandisaathi/">
+          <img src="/projects/mandisaathi.webp" alt="MandiSaathi market price dashboard" />
+          <span>MandiSaathi · View case study ↗</span>
+        </a></div>
         <motion.div
           className="hero-bottom"
           initial={reduce ? false : { y: 8 }}
