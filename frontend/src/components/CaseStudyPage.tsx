@@ -4,6 +4,7 @@ import { SITE_ORIGIN, type Project } from '../data/content';
 import { SPRINGS } from '../lib/motion';
 import { useModalScrollLock } from '../lib/useModalScrollLock';
 import ArchitectureDiagram from './ArchitectureDiagram';
+import CurrioTour from './CurrioTour';
 import { ProjectVisual } from './CaseSheet';
 import { JaggedEdge } from './ui';
 
@@ -171,7 +172,7 @@ export default function CaseStudyPage({
             </div>
           </motion.header>
 
-          {/* Animos-inspired editorial browser frame with click-to-zoom lightbox */}
+          {project.id === 'currio' ? <CurrioTour /> : (
           <div className="browser-demo-frame">
             <div className="browser-demo-bar">
               <span className="browser-demo-url">
@@ -196,6 +197,7 @@ export default function CaseStudyPage({
               <ProjectVisual project={project} />
             </div>
           </div>
+          )}
 
           <section className="case-section case-grid-two" aria-label="Problem and solution">
             <div className="case-card">

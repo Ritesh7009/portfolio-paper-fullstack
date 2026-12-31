@@ -19,11 +19,7 @@ export default function Achievements({
     <section id="achievements" className="achievements section-pad" aria-label="Achievements and milestones">
       <div className="frame">
         <Eyebrow>Field notes · 0{achievements.length}</Eyebrow>
-        <RollingHeadline lines={['Verified milestones,', 'honest labels.']} />
-        <p className="intro">
-          Finalist results, hackathon participation, submitted concepts, and personal explorations —
-          clearly separated without inflating scope. Click any row to expand record details.
-        </p>
+        <RollingHeadline lines={["Hackathons and", "milestones."]} />
 
         <div className="ledger">
           {achievements.map((a, i) => {
@@ -58,7 +54,7 @@ export default function Achievements({
                         initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                        transition={{ duration: 0.22 }}
+                        transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 32 }}
                         style={{ overflow: 'hidden' }}
                       >
                         <p className="ledger-meta">

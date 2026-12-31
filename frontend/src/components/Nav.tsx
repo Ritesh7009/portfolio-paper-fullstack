@@ -167,13 +167,12 @@ export default function Nav({
         <nav className="links" aria-label="Primary">
           {LINKS.map((l) => {
             const isActive = active === l.id;
-            const isCta = 'cta' in l && l.cta;
             return (
               <a
                 key={l.id}
                 href={`#${l.id}`}
                 onClick={(e) => go(e, l.id)}
-                className={`nav-link${isCta ? ' nav-cta' : ''}${isActive ? ' active' : ''}`}
+                className={`nav-link${isActive ? ' active' : ''}`}
                 aria-current={isActive ? 'true' : undefined}
               >
                 {l.label === 'Wins' ? 'Achievements' : l.label}
